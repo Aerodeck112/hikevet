@@ -80,7 +80,8 @@ class ClientResource extends Resource
     {
         return $schema->columns(2)->components([
             TextInput::make('name')->label('Nume și prenume')->required()->maxLength(120),
-            TextInput::make('email')->label('Email')->email()->required()->maxLength(190)->unique(ignoreRecord: true),
+            TextInput::make('email')->label('Email')->email()->required(fn (string $operation) => $operation === 'create')->maxLength(190)->unique(ignoreRecord: true)
+                ->helperText(fn (string $operation) => $operation === 'edit' ? 'Fără email, clientul nu își poate folosi contul online.' : null),
             TextInput::make('phone')->label('Telefon')->tel()->maxLength(30),
             TextInput::make('city')->label('Localitate')->maxLength(120),
             TextInput::make('address')->label('Adresă')->maxLength(250)->columnSpanFull(),
@@ -94,7 +95,7 @@ class ClientResource extends Resource
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['pets' => fn ($q) => $q->whereNull('archived_at')])->withCount(['contracts as active_contracts_count' => fn ($q) => $q->where('status', 'active')->where('expires_at', '>', now())]))
             ->searchPlaceholder('Proprietar, animal, telefon, email, microcip, rasă, ID')
             ->columns([
-                TextColumn::make('name')->label('Proprietar')->sortable()->description(fn (User $record) => $record->email.($record->phone ? ' · '.$record->phone : ''))
+                TextColumn::make('name')->label('Proprietar')->sortable()->description(fn (User $record) => collect([$record->email, $record->phone])->filter()->implode(' · '))
                     ->searchable(query: function (Builder $query, string $search) {
                         $query->where(function (Builder $q) use ($search) {
                             $like = '%'.$search.'%';

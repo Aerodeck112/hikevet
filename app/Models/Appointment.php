@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\AppointmentStatus;
+use App\Enums\FlowStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -16,7 +17,7 @@ class Appointment extends Model
     protected function casts(): array
     {
         return ["status" => AppointmentStatus::class, "starts_at" => "datetime", "ends_at" => "datetime",
-            "cancelled_at" => "datetime", "consent_processing" => "boolean"];
+            "cancelled_at" => "datetime", "consent_processing" => "boolean", "flow_status" => FlowStatus::class, "flow_changed_at" => "datetime"];
     }
 
     public function service(): BelongsTo
@@ -32,5 +33,25 @@ class Appointment extends Model
     public function slots(): HasMany
     {
         return $this->hasMany(AppointmentSlot::class);
+    }
+
+    public function client(): BelongsTo
+    {
+        return $this->belongsTo(User::class, "user_id");
+    }
+
+    public function pet(): BelongsTo
+    {
+        return $this->belongsTo(Pet::class);
+    }
+
+    public function consultation(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(Consultation::class)->latestOfMany();
+    }
+
+    public function flowEvents(): HasMany
+    {
+        return $this->hasMany(AppointmentFlowEvent::class)->latest("id");
     }
 }

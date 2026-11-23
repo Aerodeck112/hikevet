@@ -65,6 +65,8 @@ Route::post('/programare/anulare/{token}', [BookingController::class, 'cancel'])
 Route::middleware('auth')->prefix('admin/documents')->group(function () {
     Route::get('/contracts/{contract}/pdf', [DocumentController::class, 'contractPdf'])->name('admin.contracts.pdf');
     Route::get('/consents/{consent}/print', [DocumentController::class, 'consentPrint'])->name('admin.consents.print');
+    Route::get('/fisa/{attachment}', [\App\Http\Controllers\Admin\MedicalController::class, 'attachment'])->name('admin.medical.attachment');
+    Route::get('/consultatii/{consultation}/tipar', [\App\Http\Controllers\Admin\MedicalController::class, 'print'])->name('admin.medical.print');
 });
 
 // Notificarile Stripe pentru plata online (fara CSRF; semnatura se verifica in controller).

@@ -1,5 +1,30 @@
 # Jurnal de modificări
 
+## 0.6.0 – 23.11.2026
+
+### ERP, modulul 1: fișe medicale, consultații, flux recepție, mutarea datelor din SoftVet
+- **Pacienți** (ERP): lista tuturor animalelor, cu căutare după animal, proprietar, telefon, număr de fișă, microcip
+  sau carnet. **Fișa pacientului**: date complete (rasă, sex, sterilizare, naștere și vârstă, culoare, grupă sanguină,
+  microcip, carnet, pașaport, vaccinare anuală, antirabic), atenționări vizibile (agresiv, alergii, boli cronice,
+  dietă, decedat), proprietarul și celelalte animale ale lui, scorul condiției corporale, graficul greutății,
+  toate consultațiile (desfăcute pe loc), documentele încărcate și programările viitoare.
+- **Consultații**: motivul vizitei, anamneză, examen clinic (temperatură, greutate, scor 1–9, puls, respirație,
+  mucoase, limfonoduli, piele), consultație, diagnostic prezumtiv și de certitudine, servicii, anestezie,
+  tratament, plan, recomandări și observații interne. Doar medicii scriu; recepția citește. O consultație încheiată
+  devine doar pentru citire și se redeschide numai cu motiv; fiecare modificare rămâne în jurnal (înainte / după).
+- **Tipărire** consultație (sau PDF din browser), cu secțiunile alese și, opțional, fără datele proprietarului.
+  Observațiile interne nu apar niciodată pe hârtie.
+- **Documente în fișă**: analize, radiografii, ecografii, poze (PDF/JPG/PNG), pe discul privat, nu în public.
+- **Flux recepție**: programările zilei pe coloane (Programări, Așteptare, Cabinet, De încasat, Finalizate,
+  Anulate), cu butoane de mutare, istoric (cine și când), resetare și actualizare automată la 20 de secunde.
+  „Începe consultația” din card deschide consultația pe programare și mută pacientul în Cabinet; „Încheie
+  consultația” îl mută la De încasat.
+- **Import SoftVet** (Sistem): se încarcă exporturile CSV (Proprietari, Animale, Consultații, Programări),
+  se leagă medicii, se rulează proba, apoi importul. Repetabil, fără dubluri; nu trimite emailuri sau SMS;
+  valorile imposibile (ex. data nașterii 1970 sau 3036, temperatura 99,9) rămân goale și apar în raport.
+  Proprietarii care aveau deja cont (abonament) sunt legați, nu dublați. Programările viitoare ocupă intervalul medicului.
+- Clienții pot exista acum și fără email (cum sunt mulți în SoftVet); fără email nu își pot folosi contul online.
+
 ## 0.5.2 – 21.11.2026
 - Adminul este grupat ca un singur motor al clinicii: **CRM** (clienți și animale, abonamente, plăți online, mesaje),
   **ERP** (programări, calendar, zile libere, consimțăminte, liste de prețuri, arhiva campaniei de sterilizare),

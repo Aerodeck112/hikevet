@@ -17,7 +17,7 @@
         <div class="hv-grid-2">
             <section class="hv-card">
                 <h3>Proprietar</h3>
-                <p>{{ $client->email }}@if ($client->phone) · {{ $client->phone }}@endif</p>
+                <p>{{ collect([$client->email, $client->phone])->filter()->implode(' · ') ?: 'Fără email și telefon' }}</p>
                 <p class="hv-muted">{{ collect([$client->address, $client->city])->filter()->implode(', ') ?: 'Adresă necompletată' }} · ID client {{ $client->id }}</p>
                 @if ($client->internal_notes)<p style="margin-top:.5rem"><strong>Observații interne:</strong> {{ $client->internal_notes }}</p>@endif
                 @foreach ($topups as $topup)
@@ -32,7 +32,7 @@
                     <tbody>
                     @forelse ($pets as $pet)
                         <tr @if ($pet->isArchived()) style="opacity:.55" @endif>
-                            <td><strong>{{ $pet->name }}</strong>@if ($pet->isArchived())<br><span class="hv-pill hv-pill--off">Arhivat</span>@endif</td>
+                            <td><a class="hv-link" href="{{ \App\Filament\Resources\Patients\PatientResource::getUrl('view', ['record' => $pet]) }}" title="Fișa medicală"><strong>{{ $pet->name }}</strong></a>@if ($pet->isArchived())<br><span class="hv-pill hv-pill--off">Arhivat</span>@endif</td>
                             <td>{{ $pet->speciesLabel() }}{{ $pet->breed ? ', '.$pet->breed : '' }}</td>
                             <td>{{ $pet->weight_kg ? rtrim(rtrim(number_format((float) $pet->weight_kg, 2, ',', ''), '0'), ',').' kg' : '–' }}</td>
                             <td>{{ $pet->tier_label ?: '–' }}</td>
