@@ -15,7 +15,9 @@ Pașii rulează din cron (`hikevet:wordpress-migration`, în fiecare minut). Cop
 în `storage/app/private/wordpress-import` (nevoie de extensia PHP `pdo_sqlite`), nu baza platformei.
 Ordinea recomandată: întâi WordPress, apoi SoftVet (importul SoftVet leagă proprietarii de conturile existente).
 Pentru ca nimic să nu mai intre în WordPress după descărcare, redirecționarea hikevet.com → hikevet.ro se pune
-înainte (cu excepția `/wp-admin`, prin care trece și modulul).
+înainte, cu modulul `resources/wordpress/hikevet-redirect` (fără acces la fișierele găzduirii): 301 spre aceeași
+adresă pe hikevet.ro, dar `/wp-admin` (inclusiv admin-ajax, prin care trece modulul de mutare), autentificarea,
+cron-ul, REST API și `/.well-known` rămân pe site-ul vechi.
 
 ## 0. Ce trebuie furnizat
 
