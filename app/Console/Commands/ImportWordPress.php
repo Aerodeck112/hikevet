@@ -27,6 +27,9 @@ class ImportWordPress extends Command
 
     public function handle(): int
     {
+        if ($this->option('connection') === 'wp') {
+            app(\App\Services\Import\WordPressMigration::class)->connect(); // copia descarcata din admin, daca exista
+        }
         $source = new WordPressSource($this->option('connection'));
         $sterilization = new SterilizationImporter($source);
 

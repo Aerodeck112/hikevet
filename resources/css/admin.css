@@ -197,3 +197,9 @@
 .hv-flow-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .6rem; }
 .hv-flow-card--compact { box-shadow: none; border: 1px solid rgb(228 228 231); }
 @media (max-width: 1100px) { .hv-flow { grid-template-columns: repeat(4, 260px); } }
+
+/* Pasii migrarii */
+.hv-steps { list-style: none; counter-reset: s; display: grid; gap: .55rem; padding: 0; }
+.hv-steps li { counter-increment: s; position: relative; padding-left: 2.4rem; font-size: .92rem; }
+.hv-steps li::before { content: counter(s); position: absolute; left: 0; top: -.1rem; width: 1.7rem; height: 1.7rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .85rem; background: #ecf2e3; color: #1d2a23; }
+.hv-steps li.is-done::before { content: '✓'; background: #21b073; color: #fff; }

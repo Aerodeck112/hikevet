@@ -1,10 +1,55 @@
 <x-filament-panels::page>
-    <div class="hv-client">
+    @php
+        $busy = in_array($state['status'], ['queued', 'running'], true);
+        $done = fn (string $k) => match ($k) { 'link' => (bool) $linked, 'download' => $state['downloaded'] || $state['imported'], 'dryrun' => $state['dry_run_ok'] || $state['imported'], 'import' => $state['imported'], default => false };
+    @endphp
+    <div class="hv-client" @if ($busy) wire:poll.5s @endif>
         <section class="hv-card">
-            <h3>Stare</h3>
+            <h3>Mutarea datelor de pe site-ul vechi, fără terminal</h3>
+            @if (! $cronOk)
+                <p class="hv-pill hv-pill--bad" style="padding:.45rem .9rem;margin-bottom:.75rem">Cron-ul nu pare să ruleze (Sistem → Actualizări arată ultima rulare). Pașii de mai jos pornesc doar din cron.</p>
+            @endif
+            @if (! $sqliteOk)
+                <p class="hv-pill hv-pill--bad" style="padding:.45rem .9rem;margin-bottom:.75rem">Serverul nu are extensia PHP pdo_sqlite, necesară copiei de lucru. Activeaz-o din cPanel → Select PHP Version → Extensions.</p>
+            @endif
+            <ol class="hv-steps">
+                <li @class(['is-done' => $done('link')])><strong>Modulul pe site-ul vechi.</strong> Descarcă <a class="hv-link" href="{{ $pluginUrl }}">hikevet-export.zip</a>, apoi în WordPress: <em>Module → Adaugă modul → Încarcă</em>, activează-l și deschide <em>Instrumente → Mutare HiKeVet</em>.</li>
+                <li @class(['is-done' => $done('link')])><strong>Leagă site-ul vechi</strong> (butonul de sus): lipește adresa și cheia afișate de modul.@if ($linked) <span class="hv-pill hv-pill--ok">legat: {{ $linked }}</span>@endif</li>
+                <li @class(['is-done' => $done('download')])><strong>Descarcă datele.</strong> Tabelele și fișierele (contracte PDF, fotografii, acte) ajung într-o copie separată pe server.</li>
+                <li @class(['is-done' => $done('dryrun')])><strong>Rulează proba.</strong> Nu scrie nimic; arată în „Loturi de import” ce s-ar crea și eventualele erori.</li>
+                <li @class(['is-done' => $done('import')])><strong>Importă.</strong> Backup automat, apoi importul real.</li>
+                <li><strong>Șterge copia</strong> și dezactivează modulul din WordPress.</li>
+            </ol>
+
+            <p style="margin-top:.9rem">
+                @switch($state['status'])
+                    @case('queued')<span class="hv-pill hv-pill--warn">În așteptare: {{ \App\Services\Import\WordPressMigration::STEPS[$state['request']] ?? '' }} pornește în cel mult un minut</span>@break
+                    @case('running')<span class="hv-pill hv-pill--warn">Rulează: {{ \App\Services\Import\WordPressMigration::STEPS[$state['step']] ?? '' }}…</span>@break
+                    @case('failed')<span class="hv-pill hv-pill--bad">Ultimul pas s-a oprit (vezi jurnalul)</span>@break
+                    @case('done')<span class="hv-pill hv-pill--ok">Ultimul pas: {{ \App\Services\Import\WordPressMigration::STEPS[$state['step']] ?? '' }}, gata</span>@break
+                @endswitch
+                @if (! empty($state['progress']))
+                    <span class="hv-muted">@foreach ($state['progress'] as $k => $v){{ ['tables' => 'tabele', 'rows' => 'rânduri', 'files' => 'fișiere', 'mb' => 'MB', 'missing_files' => 'fișiere inexistente', 'current' => 'acum'][$k] ?? $k }}: {{ $v }}@if (! $loop->last), @endif @endforeach</span>
+                @endif
+            </p>
+
+            @if ($summary)
+                <dl class="hv-stats" style="margin-top:1rem">
+                    @foreach ($summary as $label => $value)<div class="hv-stat"><dt>{{ $label }}</dt><dd style="font-size:1.2rem">{{ $value ?? '–' }}</dd></div>@endforeach
+                </dl>
+            @endif
+
+            @if ($state['log'])
+                <details style="margin-top:1rem" @if ($busy || $state['status'] === 'failed') open @endif><summary><strong>Jurnal</strong></summary>
+                    <ul class="hv-list" style="margin-top:.5rem;font-size:.85rem">@foreach (array_reverse($state['log']) as $line)<li>{{ $line }}</li>@endforeach</ul>
+                </details>
+            @endif
+        </section>
+
+        <section class="hv-card">
+            <h3>Copia de lucru</h3>
             @if (! $connected)
-                <p><span class="hv-pill hv-pill--warn">Așteptare export WordPress</span></p>
-                <p style="margin-top:.6rem">Copia bazei de date WordPress nu este conectată. După ce exportul SQL este restaurat într-o bază separată, completează în <code>.env</code> valorile <code>WP_DB_HOST</code>, <code>WP_DB_DATABASE</code>, <code>WP_DB_USERNAME</code> și <code>WP_DB_PASSWORD</code>. Pașii compleți sunt în <code>docs/IMPORT_RUNBOOK.md</code>.</p>
+                <p class="hv-muted">Încă nu există o copie a datelor WordPress. Ea apare după pasul „Descarcă datele”.</p>
             @else
                 <p><span class="hv-pill hv-pill--ok">Sursă conectată</span> Prefix tabele: <code>{{ $preflight['prefix'] ?? '?' }}</code></p>
                 @isset($preflight['tables'])
@@ -16,7 +61,6 @@
                     </table>
                 @endisset
             @endif
-            <p class="hv-muted" style="margin-top:.75rem">Importul real se rulează doar din linia de comandă, după ce proba a fost verificată și aprobată: <code>php artisan hikevet:import-wordpress --execute</code>.</p>
         </section>
 
         <div class="hv-grid-2">

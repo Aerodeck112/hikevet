@@ -3,6 +3,20 @@
 Pașii, în ordine. Fiecare etapă are un criteriu de trecere; fără el nu se merge mai departe.
 **Până la pasul 8, site-ul WordPress rămâne neatins și funcțional.**
 
+## Varianta fără terminal (recomandată pe găzduire fără SSH)
+
+1. Admin nou → **Sistem → Migrare date** → descarcă `hikevet-export.zip`.
+2. WordPress vechi → Module → Adaugă modul → Încarcă → activează → **Instrumente → Mutare HiKeVet**: adresa și cheia.
+3. Admin nou → **Leagă site-ul vechi** (adresa + cheia) → **Descarcă datele** → **Rulează proba** → verificare
+   (criteriile de la pasul 3 de mai jos) → **Importă** (backup automat înainte) → **Șterge copia**.
+4. WordPress vechi: dezactivează și șterge modulul (cheia se șterge la dezactivare).
+
+Pașii rulează din cron (`hikevet:wordpress-migration`, în fiecare minut). Copia de lucru este un fișier SQLite
+în `storage/app/private/wordpress-import` (nevoie de extensia PHP `pdo_sqlite`), nu baza platformei.
+Ordinea recomandată: întâi WordPress, apoi SoftVet (importul SoftVet leagă proprietarii de conturile existente).
+Pentru ca nimic să nu mai intre în WordPress după descărcare, redirecționarea hikevet.com → hikevet.ro se pune
+înainte (cu excepția `/wp-admin`, prin care trece și modulul).
+
 ## 0. Ce trebuie furnizat
 
 | Element | Cum se transmite |

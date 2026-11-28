@@ -33,4 +33,20 @@ class DocumentController extends Controller
             'intact' => $consent->isSigned() ? $consents->verifyIntegrity($consent) : null,
         ])->header('Cache-Control', 'no-store, private');
     }
+
+    /** Modulul pentru WordPress-ul vechi (hikevet-export.zip), construit din resources/wordpress. Nu contine nicio cheie. */
+    public function wordpressPlugin(Request $request)
+    {
+        abort_unless($request->user()->can(Permission::IMPORT_RUN), 403);
+        $source = resource_path('wordpress/hikevet-export');
+        $zipPath = tempnam(sys_get_temp_dir(), 'hvwp').'.zip';
+        $zip = new \ZipArchive;
+        $zip->open($zipPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
+        foreach (glob($source.'/*') ?: [] as $file) {
+            $zip->addFile($file, 'hikevet-export/'.basename($file));
+        }
+        $zip->close();
+
+        return response()->download($zipPath, 'hikevet-export.zip', ['Content-Type' => 'application/zip'])->deleteFileAfterSend();
+    }
 }

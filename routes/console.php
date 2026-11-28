@@ -11,6 +11,8 @@ Schedule::command('hikevet:backup --label=zilnic --verify')->dailyAt('02:15')->w
 Schedule::command('auth:clear-resets')->daily();
 Schedule::command('hikevet:campaign-emails')->hourly()->withoutOverlapping();
 Schedule::command('queue:work --stop-when-empty --max-time=50')->everyMinute()->withoutOverlapping();
+// Mutarea datelor din WordPress, pornita din admin (Sistem → Migrare date); un pas poate dura mai multe minute.
+Schedule::command('hikevet:wordpress-migration')->everyMinute()->withoutOverlapping(180);
 Schedule::call(fn () => Cache::forever('hikevet.last_cron_run', now()->toIso8601String()))->everyMinute()->name('hikevet-heartbeat');
 // Exporturile pentru Primarie trec prin storage/app/private/tmp; ce ramane dupa un export intrerupt se sterge.
 Schedule::call(function () {

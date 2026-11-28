@@ -1,5 +1,21 @@
 # Jurnal de modificări
 
+## 0.6.1 – 28.11.2026
+
+### Mutarea datelor din WordPress, fără terminal
+- Modul nou pentru WordPress-ul vechi, **„HiKeVet – mutarea datelor”** (`hikevet-export.zip`, descărcabil din
+  Sistem → Migrare date). Pe site-ul vechi afișează o cheie de acces; cu ea, platforma nouă citește conturile,
+  animalele, contractele de abonament, Wallet-ul, tratamentele, consimțămintele și campania de sterilizare,
+  plus PDF-urile, semnăturile, fotografiile și actele. Pleacă doar PDF-uri și imagini din uploads, niciodată
+  scripturi; cheia greșită e refuzată, accesările apar în modul, iar la dezactivare cheia se șterge.
+- **Sistem → Migrare date** are acum pașii cu butoane: leagă site-ul vechi, descarcă datele (într-o copie
+  separată pe server, nu în baza platformei), rulează proba, importă (cu backup automat înainte), șterge copia.
+  Pașii grei rulează din cron, fără limita de timp a paginilor, iar pagina arată progresul și jurnalul.
+- Se descarcă doar fișierele la care trimit datele clinicii (nu și imaginile site-ului vechi); fișierele
+  menționate dar inexistente sunt numărate și apar în raportul probei.
+- Corecție: starea contractelor importate (activ / expirat, ofertă expirată) se calculează cu ceasul
+  aplicației, nu cu cel al serverului.
+
 ## 0.6.0 – 23.11.2026
 
 ### ERP, modulul 1: fișe medicale, consultații, flux recepție, mutarea datelor din SoftVet

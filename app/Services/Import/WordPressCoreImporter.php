@@ -233,13 +233,13 @@ class WordPressCoreImporter
                 $lastAmount = (float) $lastPayment->amount_delta ?: $lastAmount;
                 $expires = WordPressSource::date($bySubmission[(int) $post->ID]['hv_subscription_expires_at'] ?? '')
                     ?? date('Y-m-d H:i:s', strtotime('+'.$months.' months', strtotime($last)));
-                $status = strtotime($expires) > time() ? 'active' : 'expired';
+                $status = strtotime($expires) > now()->getTimestamp() ? 'active' : 'expired';
                 $counts['contracts_paid']++;
                 $counts[$status === 'active' ? 'contracts_active' : 'contracts_expired']++;
             } else {
                 $counts['contracts_unpaid']++;
                 // Neplatit: oferta ramane deschisa doar in termenul din contract, ca pentru contractele noi.
-                $status = strtotime($post->post_date.' +'.$validDays.' days') > time() ? 'awaiting_clinic' : 'offer_lapsed';
+                $status = strtotime($post->post_date.' +'.$validDays.' days') > now()->getTimestamp() ? 'awaiting_clinic' : 'offer_lapsed';
             }
 
             $ownerId = $userMap[(int) ($meta['hv_client_user_id'] ?? 0)] ?? User::query()->where('email', mb_strtolower((string) ($payload['owner_email'] ?? '')))->value('id');
