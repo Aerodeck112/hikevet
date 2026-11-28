@@ -1,5 +1,38 @@
 # Jurnal de modificări
 
+## 0.7.0 – 28.11.2026
+
+### Fișa clientului din admin: abonamente și Wallet, refăcute
+- Antet cu inițiale, telefon și email care se pot apăsa, starea abonamentului și legătura spre ghid.
+- Atenționările (plată în așteptare, abonament care expiră, cerere de alimentare din cont) apar sus, iar cererea
+  de alimentare are direct butonul „Am încasat, alimentează”, cu suma completată.
+- **Puncte de abonament**: cifra mare, bara cu cât a rămas din pachet (primite / folosite) și butoanele
+  „Înregistrează un serviciu din abonament” și „Corectează punctele”.
+- **Wallet**: sold principal, bonus servicii, bonus produse, cât poate plăti acum și butoanele Alimentează,
+  Plătește un serviciu, Plătește un produs, Ajustare (gri cât timp nu există abonament activ).
+- **Abonamente**: un card pe animal, cu stare, bara perioadei și zilele rămase (galben sub 14 zile), prețuri,
+  reducere și butoanele potrivite: Confirmă plata, Prelungește (cu 7 zile înainte), Serviciu pentru animal, PDF.
+  Istoricul are „Reactivează” pentru abonamentele expirate.
+- **Animale**: carduri cu greutate, categorie, microcip, fișa medicală, editare, arhivare.
+- **Activitate**: file pentru servicii și plăți (cu ștergere / restaurare), registrul soldurilor, notițe, jurnal.
+- Butoanele din ferestre spun ce fac („Confirmă plata”, „Alimentează”, „Aplică ajustarea”…), nu „Executați”.
+
+### Ghid pentru personal
+- **CRM → Ghid abonamente și Wallet**: concepte, harta fișei, pașii pentru fiecare situație (confirmare plată,
+  serviciu din abonament, prelungire, alimentare, plată din Wallet, corecturi, ajustări), exemple pe cifre,
+  cine ce poate face și întrebări frecvente. Se poate tipări.
+
+### Contul clientului de pe site
+- File: Acasă, Animalele mele, Abonamente, Wallet, Istoric, Profil (fila rămâne deschisă după salvare).
+- „De făcut”: abonament de plătit, abonament care expiră, cerere de alimentare în așteptare, parolă nesetată.
+- Plăci cu punctele (și cât s-a folosit), Wallet-ul și abonamentele active; animăluții cu starea abonamentului.
+- Animale: zile rămase din abonament, ultimele servicii și „Programează-l” (formularul de programare vine
+  completat cu numele și specia).
+- Abonamente: alegerea perioadei pentru plata online, sau ce are de făcut la clinică când plata online nu e pornită.
+- Wallet: solduri explicate, „Cum funcționează?”, simulatorul de alimentare, cererile anterioare.
+- Istoric cu filtru (toate / puncte / Wallet); profil cu notificările care se pot deschide și schimbarea parolei.
+- Totul tradus în engleză și maghiară.
+
 ## 0.6.2 – 28.11.2026
 
 ### Sistem → Cron

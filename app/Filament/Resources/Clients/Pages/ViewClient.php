@@ -74,7 +74,9 @@ class ViewClient extends ViewRecord
         return [
             Action::make('validatePayment')->label('Confirmă plata')->icon('heroicon-o-check-badge')->color('success')
                 ->visible(fn () => $this->can(Permission::CONTRACTS_VALIDATE_PAYMENT) && $this->record->contracts()->whereIn('status', ['awaiting_clinic', 'active', 'expired', 'offer_lapsed'])->exists())
-                ->modalHeading('Confirmă plata abonamentului la clinică')
+                ->modalHeading('Confirmă plata abonamentului la clinică')->modalSubmitActionLabel('Confirmă plata')
+                ->fillForm(fn (array $arguments) => ($c = isset($arguments['contract']) ? $this->record->contracts()->find($arguments['contract']) : $this->record->contracts()->where('status', 'awaiting_clinic')->first())
+                    ? ['contract_id' => $c->id, 'months' => $c->period_months ?: 1] : [])
                 ->modalDescription('Abonamentul devine activ, iar punctele se adaugă automat: preț lunar contractual × numărul de luni.')
                 ->schema([
                     Select::make('contract_id')->label('Contract')->required()->live()
@@ -98,8 +100,9 @@ class ViewClient extends ViewRecord
                 ->action(fn (array $data) => $this->run(fn () => app(SubscriptionActivation::class)->validatePayment(
                     $this->record->contracts()->findOrFail($data['contract_id']), (int) $data['months'], auth()->user()), 'Plata a fost confirmată și abonamentul este activ')),
 
-            Action::make('treatment')->label('Serviciu din abonament')->icon('heroicon-o-clipboard-document-check')
+            Action::make('treatment')->label('Serviciu din abonament')->icon('heroicon-o-clipboard-document-check')->modalSubmitActionLabel('Înregistrează serviciul')
                 ->visible(fn () => $this->can(Permission::TREATMENTS_MANAGE))
+                ->fillForm(fn (array $arguments) => ['pet_id' => $arguments['pet'] ?? ($this->record->activePets()->count() === 1 ? $this->record->activePets()->value('id') : null)])
                 ->modalDescription(fn () => 'Puncte disponibile: '.$ledger->points($this->record).'. Serviciile incluse consumă doar puncte de abonament.')
                 ->schema([
                     Select::make('pet_id')->label('Animal')->options(fn () => $this->petOptions())->required()->live()
@@ -122,8 +125,10 @@ class ViewClient extends ViewRecord
                     $this->record->pets()->find($data['pet_id']), 0, (string) ($data['notes'] ?? '')), 'Serviciul a fost înregistrat')),
 
             ActionGroup::make([
-                Action::make('deposit')->label('Alimentează Wallet')->icon('heroicon-o-banknotes')
+                Action::make('deposit')->label('Alimentează Wallet')->icon('heroicon-o-banknotes')->modalSubmitActionLabel('Alimentează')
                     ->visible(fn () => $this->can(Permission::WALLET_OPERATE))
+                    ->fillForm(fn (array $arguments) => ($r = isset($arguments['request']) ? WalletTopupRequest::query()->where('user_id', $this->record->id)->find($arguments['request']) : null)
+                        ? ['request_id' => $r->id, 'amount' => (float) $r->amount] : [])
                     ->modalDescription('La X lei depuși: X lei principal, X lei bonus servicii, X/2 lei bonus produse. Doar cu abonament activ.')
                     ->schema([
                         TextInput::make('amount')->label('Suma depusă la clinică (lei)')->numeric()->minValue(1)->required(),
@@ -140,8 +145,9 @@ class ViewClient extends ViewRecord
                         }
                     }, 'Wallet-ul a fost alimentat')),
 
-                Action::make('purchase')->label('Plată din Wallet')->icon('heroicon-o-shopping-bag')
+                Action::make('purchase')->label('Plată din Wallet')->icon('heroicon-o-shopping-bag')->modalSubmitActionLabel('Plătește din Wallet')
                     ->visible(fn () => $this->can(Permission::WALLET_OPERATE))
+                    ->fillForm(fn (array $arguments) => ['category' => ($arguments['category'] ?? 'service') === 'product' ? 'product' : 'service', 'pet_id' => $arguments['pet'] ?? null])
                     ->schema([
                         Select::make('category')->label('Tip')->options(['service' => 'Serviciu (bonus până la 50%)', 'product' => 'Produs (bonus până la 33,33%)'])->default('service')->required()->live(),
                         TextInput::make('name')->label('Denumire')->required()->maxLength(190)->live(onBlur: true),
@@ -164,8 +170,9 @@ class ViewClient extends ViewRecord
                     ->action(fn (array $data) => $this->run(fn () => $ledger->purchase($this->record, $data['category'], $data['name'], (float) $data['amount'], auth()->user(),
                         ! empty($data['pet_id']) ? $this->record->pets()->find($data['pet_id']) : null, (string) ($data['notes'] ?? ''), (bool) ($data['bonus_blocked'] ?? false)), 'Plata din Wallet a fost înregistrată')),
 
-                Action::make('adjust')->label('Ajustare manuală de sold')->icon('heroicon-o-adjustments-horizontal')->color('warning')
+                Action::make('adjust')->label('Ajustare manuală de sold')->icon('heroicon-o-adjustments-horizontal')->color('warning')->modalSubmitActionLabel('Aplică ajustarea')
                     ->visible(fn () => $this->can(Permission::WALLET_ADJUST))
+                    ->fillForm(fn (array $arguments) => ['balance_type' => $arguments['balance'] ?? null, 'employee_name' => auth()->user()->name])
                     ->modalDescription('Numele angajatului apare în istoricul clientului și în notificarea trimisă acestuia.')
                     ->schema([
                         Select::make('balance_type')->label('Sold')->required()->options(collect(BalanceType::adjustable())->mapWithKeys(fn ($b) => [$b->value => $b->label()])),
@@ -178,11 +185,11 @@ class ViewClient extends ViewRecord
             ])->label('Wallet')->icon('heroicon-o-wallet')->button()->color('gray'),
 
             ActionGroup::make([
-                Action::make('addPet')->label('Adaugă animal')->icon('heroicon-o-plus')
+                Action::make('addPet')->label('Adaugă animal')->icon('heroicon-o-plus')->modalSubmitActionLabel('Adaugă animalul')
                     ->visible(fn () => $this->can(Permission::CLIENTS_MANAGE))
                     ->schema($this->petForm())
                     ->action(fn (array $data) => $this->run(fn () => app(ClientAccounts::class)->upsertPet($this->record, $data), 'Animalul a fost adăugat')),
-                Action::make('note')->label('Notiță internă')->icon('heroicon-o-pencil-square')
+                Action::make('note')->label('Notiță internă')->icon('heroicon-o-pencil-square')->modalSubmitActionLabel('Salvează notița')
                     ->visible(fn () => $this->can(Permission::MEDICAL_NOTES))
                     ->schema([
                         Textarea::make('note_text')->label('Notiță')->rows(4)->required(),
@@ -238,7 +245,7 @@ class ViewClient extends ViewRecord
 
     public function deleteTreatmentAction(): Action
     {
-        return Action::make('deleteTreatment')->label('Șterge')->color('danger')->link()->requiresConfirmation()
+        return Action::make('deleteTreatment')->label('Șterge')->color('danger')->link()->requiresConfirmation()->modalSubmitActionLabel('Șterge și restituie')
             ->visible(fn () => $this->can(Permission::TREATMENTS_MANAGE))
             ->modalHeading('Șterge operațiunea')->modalDescription('Punctele sau soldurile folosite se restituie automat. Motivul rămâne în jurnal.')
             ->schema([Textarea::make('reason')->label('Motiv')->required()->rows(2)])
@@ -256,7 +263,7 @@ class ViewClient extends ViewRecord
 
     public function archivePetAction(): Action
     {
-        return Action::make('archivePet')->label('Arhivează')->color('gray')->link()
+        return Action::make('archivePet')->label('Arhivează')->color('gray')->link()->modalSubmitActionLabel('Arhivează')
             ->visible(fn () => $this->can(Permission::CLIENTS_MANAGE))
             ->schema([Textarea::make('reason')->label('Motiv')->required()->rows(2)])
             ->action(fn (array $data, array $arguments) => $this->run(fn () => app(ClientAccounts::class)->archivePet(
@@ -272,7 +279,7 @@ class ViewClient extends ViewRecord
 
     public function editPetAction(): Action
     {
-        return Action::make('editPet')->label('Editează')->link()
+        return Action::make('editPet')->label('Editează')->link()->modalSubmitActionLabel('Salvează')
             ->visible(fn () => $this->can(Permission::CLIENTS_MANAGE))
             ->fillForm(fn (array $arguments) => $this->record->pets()->findOrFail($arguments['id'])->only(['name', 'species', 'sex', 'breed', 'date_of_birth', 'weight_kg', 'microchip', 'sterilized']))
             ->schema($this->petForm())
@@ -315,7 +322,38 @@ class ViewClient extends ViewRecord
             'alerts' => $this->alerts($ledger),
             'canWallet' => $this->can(Permission::WALLET_VIEW),
             'canContracts' => $this->can(Permission::CONTRACTS_VIEW),
+            'can' => [
+                'validate' => $this->can(Permission::CONTRACTS_VALIDATE_PAYMENT),
+                'treat' => $this->can(Permission::TREATMENTS_MANAGE),
+                'operate' => $this->can(Permission::WALLET_OPERATE),
+                'adjust' => $this->can(Permission::WALLET_ADJUST),
+                'manage' => $this->can(Permission::CLIENTS_MANAGE),
+                'notes' => $canNotes,
+            ],
+            'period' => $this->pointsPeriod($ledger),
+            'renewalDays' => \App\Services\Subscriptions\SubscriptionActivation::RENEWAL_WINDOW_DAYS,
         ];
+    }
+
+    /**
+     * Punctele perioadei curente: cate s-au primit de la cea mai veche validare a unui abonament activ si cate s-au
+     * folosit de atunci. Pentru indicatorul din fisa (ce a mai ramas din pachet).
+     */
+    private function pointsPeriod(WalletLedger $ledger): array
+    {
+        $since = $this->record->contracts()->where('status', ContractStatus::Active)->min('paid_at');
+        $remaining = $ledger->points($this->record);
+        if (! $since) {
+            return ['since' => null, 'received' => 0, 'used' => 0, 'remaining' => $remaining, 'percent' => null];
+        }
+        $tx = $this->record->walletTransactions()->where('balance_type', BalanceType::Subscription->value)->where('created_at', '>=', $since);
+        // Primite = plati de abonament si ajustari in plus; restituirile dupa o stergere nu sunt puncte noi.
+        $received = (int) (clone $tx)->where('points_delta', '>', 0)->where('type', '!=', 'treatment_reversal')->sum('points_delta');
+        $used = max(0, $received - $remaining);
+        $base = max($received, $remaining, 1);
+
+        return ['since' => \Illuminate\Support\Carbon::parse($since), 'received' => $received, 'used' => $used, 'remaining' => $remaining,
+            'percent' => (int) round(max(0, min(100, $remaining / $base * 100)))];
     }
 
     /** Alerte din fisa pacientului (render_patient_alerts in Wallet Core 3.0). */

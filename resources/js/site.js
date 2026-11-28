@@ -7,6 +7,7 @@ import { initBuddies } from './buddies';
 import { bookingForm } from './booking';
 import { initFun } from './fun';
 import { assistantChat } from './assistant';
+import { accountTabs } from './account';
 
 window.Alpine = Alpine;
 Alpine.plugin(focus);
@@ -17,6 +18,7 @@ Alpine.data('configurator', configurator);
 Alpine.data('signaturePad', signaturePad);
 Alpine.data('bookingForm', bookingForm);
 Alpine.data('assistantChat', assistantChat);
+Alpine.data('accountTabs', accountTabs);
 
 // Acord pentru masurare: Google Tag Manager / GA4 se incarca doar dupa accept.
 Alpine.data('consent', () => ({

@@ -14,7 +14,7 @@
 
         <form class="bk" method="post" action="{{ site_url('/programare') }}" novalidate @submit="sending = true"
               x-data="bookingForm({ services: @js($serviceList), doctors: @js($doctorList), periods: @js($periodList), slotsUrl: @js(site_url('/programare/intervale')),
-                                    old: @js(['service' => old('service_id', $preselect), 'doctor' => old('team_member_id'), 'date' => old('date'), 'time' => old('time'), 'period' => old('preferred_period'), 'pet' => old('pet_name'), 'species' => old('pet_species')]) })">
+                                    old: @js(['service' => old('service_id', $preselect), 'doctor' => old('team_member_id'), 'date' => old('date'), 'time' => old('time'), 'period' => old('preferred_period'), 'pet' => old('pet_name', request()->string('animal')->limit(60)->toString() ?: null), 'species' => old('pet_species', in_array(request('specie'), ['Câine', 'Pisică', 'Altă specie'], true) ? request('specie') : null)]) })">
             @csrf
             <div class="hp" aria-hidden="true"><label>{{ __('Nu completa') }} <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 
