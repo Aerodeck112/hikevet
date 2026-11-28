@@ -1,5 +1,17 @@
 # Jurnal de modificări
 
+## 0.6.2 – 28.11.2026
+
+### Sistem → Cron
+- Pagină nouă care arată **comanda exactă pentru cPanel → Cron Jobs**, cu folderul și versiunea PHP ale
+  acestui server, gata de copiat (și o variantă cu jurnal, pentru depanare).
+- Arată dacă cron-ul merge (verde / galben / roșu), când a rulat ultima dată, în câte minute din ultima oră
+  a rulat și ce PHP folosește (și dacă e alt PHP decât al site-ului sau alt folder).
+- Lista sarcinilor programate (emailuri, backup, abonamente, plăți, mutarea datelor), cu ultima rulare,
+  durata, rezultatul, erorile din ultimele 7 zile și următoarea rulare; ultimele erori cu mesajul lor;
+  ultimele rânduri din cron.log. Meniul arată un semn roșu când cron-ul nu merge.
+- Jurnalul rulărilor se curăță singur (reușitele după 3 zile, erorile după 30).
+
 ## 0.6.1 – 28.11.2026
 
 ### Mutarea datelor din WordPress, fără terminal

@@ -7,7 +7,7 @@
         <section class="hv-card">
             <h3>Mutarea datelor de pe site-ul vechi, fără terminal</h3>
             @if (! $cronOk)
-                <p class="hv-pill hv-pill--bad" style="padding:.45rem .9rem;margin-bottom:.75rem">Cron-ul nu pare să ruleze (Sistem → Actualizări arată ultima rulare). Pașii de mai jos pornesc doar din cron.</p>
+                <p class="hv-pill hv-pill--bad" style="padding:.45rem .9rem;margin-bottom:.75rem">Cron-ul nu pare să ruleze, iar pașii de mai jos pornesc doar din cron. <a class="hv-link" href="{{ \App\Filament\Pages\CronHealth::getUrl() }}">Vezi comanda exactă în Sistem → Cron</a>.</p>
             @endif
             @if (! $sqliteOk)
                 <p class="hv-pill hv-pill--bad" style="padding:.45rem .9rem;margin-bottom:.75rem">Serverul nu are extensia PHP pdo_sqlite, necesară copiei de lucru. Activeaz-o din cPanel → Select PHP Version → Extensions.</p>

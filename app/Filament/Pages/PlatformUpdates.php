@@ -128,7 +128,7 @@ class PlatformUpdates extends Page
         $backups = app(BackupService::class)->list();
 
         $check('Bază de date', fn () => [true, DB::getDriverName().' '.DB::scalar('select version()')]);
-        $check('Sarcini programate (cron)', fn () => [$cron && now()->diffInMinutes($cron, true) < 10, $cron ? 'ultima rulare '.Carbon::parse($cron)->diffForHumans() : 'nu a rulat niciodată: adaugă sarcina cron din INSTALL_CPANEL.md']);
+        $check('Sarcini programate (cron)', fn () => [$cron && now()->diffInMinutes($cron, true) < 10, $cron ? 'ultima rulare '.Carbon::parse($cron)->diffForHumans() : 'nu a rulat niciodată: comanda exactă este în Sistem → Cron']);
         $check('Email', fn () => [config('mail.default') !== 'log', config('mail.default') === 'log' ? 'emailurile se scriu doar în jurnal (SMTP neconfigurat)' : 'SMTP: '.config('mail.mailers.smtp.host')]);
         $check('Spațiu pe disc', fn () => [($free = disk_free_space(base_path())) > 300 * 1048576, round($free / 1048576).' MB liberi']);
         $check('Ultimul backup', fn () => [$backups && $backups[0]['created'] > time() - 36 * 3600, $backups ? date('d.m.Y H:i', $backups[0]['created']).' ('.round($backups[0]['bytes'] / 1024).' KB)' : 'nu există niciun backup']);

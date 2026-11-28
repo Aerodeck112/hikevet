@@ -22,6 +22,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(\App\Services\Assistant\AssistantClient::class, \App\Services\Assistant\ClaudeAssistantClient::class);
+        $this->app->singleton(\App\Services\Cron\CronMonitor::class);
     }
 
     public function boot(): void
@@ -34,6 +35,11 @@ class AppServiceProvider extends ServiceProvider
         if (str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');
         }
+
+        // Jurnalul cron-ului: fiecare sarcina programata, cu durata si rezultatul (Sistem → Cron).
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Console\Events\ScheduledTaskStarting::class, fn ($e) => $this->app->make(\App\Services\Cron\CronMonitor::class)->starting($e));
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Console\Events\ScheduledTaskFinished::class, fn ($e) => $this->app->make(\App\Services\Cron\CronMonitor::class)->finished($e));
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Console\Events\ScheduledTaskFailed::class, fn ($e) => $this->app->make(\App\Services\Cron\CronMonitor::class)->failed($e));
 
         // Super Admin are toate permisiunile, inclusiv cele adaugate ulterior.
         Gate::before(fn ($user, $ability) => $user->hasRole(Role::SuperAdmin->value) ? true : null);

@@ -6,14 +6,15 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
 
 // Un singur cron in cPanel, in fiecare minut: php artisan schedule:run (vezi INSTALL_CPANEL.md).
-Schedule::command('hikevet:daily')->dailyAt('07:30')->withoutOverlapping();
-Schedule::command('hikevet:backup --label=zilnic --verify')->dailyAt('02:15')->withoutOverlapping();
-Schedule::command('auth:clear-resets')->daily();
-Schedule::command('hikevet:campaign-emails')->hourly()->withoutOverlapping();
-Schedule::command('queue:work --stop-when-empty --max-time=50')->everyMinute()->withoutOverlapping();
+Schedule::command('hikevet:daily')->dailyAt('07:30')->withoutOverlapping()->description('Verificarea zilnică a abonamentelor');
+Schedule::command('hikevet:backup --label=zilnic --verify')->dailyAt('02:15')->withoutOverlapping()->description('Backup zilnic');
+Schedule::command('auth:clear-resets')->daily()->description('Ștergerea linkurilor de parolă expirate');
+Schedule::command('hikevet:campaign-emails')->hourly()->withoutOverlapping()->description('Emailurile campaniei de sterilizare (oprită)');
+Schedule::command('queue:work --stop-when-empty --max-time=50')->everyMinute()->withoutOverlapping()->description('Trimiterea emailurilor din coadă');
 // Mutarea datelor din WordPress, pornita din admin (Sistem → Migrare date); un pas poate dura mai multe minute.
-Schedule::command('hikevet:wordpress-migration')->everyMinute()->withoutOverlapping(180);
-Schedule::call(fn () => Cache::forever('hikevet.last_cron_run', now()->toIso8601String()))->everyMinute()->name('hikevet-heartbeat');
+Schedule::command('hikevet:wordpress-migration')->everyMinute()->withoutOverlapping(180)->description('Mutarea datelor din WordPress (pornită din admin)');
+// Semnul ca cron-ul merge: ora, PHP-ul folosit de server si lista sarcinilor (Sistem → Cron).
+Schedule::call(fn () => app(\App\Services\Cron\CronMonitor::class)->heartbeat(app(\Illuminate\Console\Scheduling\Schedule::class)))->everyMinute()->name('Semnal cron');
 // Exporturile pentru Primarie trec prin storage/app/private/tmp; ce ramane dupa un export intrerupt se sterge.
 Schedule::call(function () {
     foreach (glob(storage_path('app/private/tmp/hv-*')) ?: [] as $path) {
@@ -21,7 +22,7 @@ Schedule::call(function () {
             is_dir($path) ? CityExports::removeDir($path) : @unlink($path);
         }
     }
-})->hourly()->name('hikevet-tmp-cleanup');
+})->hourly()->name('Curățarea fișierelor temporare');
 // Platile online ramase „in curs” (clientul a inchis pagina, notificarea Stripe nu a ajuns) se verifica la Stripe.
-Schedule::call(fn () => app(StripeCheckout::class)->reconcilePending())->everyFifteenMinutes()->name('hikevet-stripe-reconcile')->withoutOverlapping();
-Schedule::command('model:prune', ['--model' => [\App\Models\AssistantLog::class]])->dailyAt('03:10');
+Schedule::call(fn () => app(StripeCheckout::class)->reconcilePending())->everyFifteenMinutes()->name('Verificarea plăților online rămase în curs')->withoutOverlapping();
+Schedule::command('model:prune', ['--model' => [\App\Models\AssistantLog::class, \App\Models\ScheduledTaskRun::class]])->dailyAt('03:10')->description('Curățarea jurnalelor vechi');
