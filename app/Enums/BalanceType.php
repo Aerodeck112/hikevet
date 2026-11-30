@@ -16,8 +16,8 @@ enum BalanceType: string
         return match ($this) {
             self::Subscription => 'Puncte abonament',
             self::WalletPrincipal => 'Sold principal Wallet',
-            self::WalletServiceBonus => 'Bonus Wallet',
-            self::WalletProductBonus => 'Limită bonus la produse',
+            self::WalletServiceBonus => 'Bonus servicii',
+            self::WalletProductBonus => 'Limită produse (din banii depuși)',
             self::LegacyWallet => 'Wallet vechi (închis)',
         };
     }

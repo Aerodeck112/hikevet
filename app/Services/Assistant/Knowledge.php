@@ -89,8 +89,8 @@ class Knowledge
         }
 
         $parts[] = "## Wallet\n"
-            .'Wallet-ul este un portofel în contul de client. La o încărcare de X lei clientul primește X lei sold principal și 2X lei bonus (de exemplu, 300 lei depuși: 300 lei sold și 600 lei bonus). Din bonus, cel mult o treime se poate folosi la produse (200 lei din cei 600). '
-            .'Bonusul poate acoperi cel mult jumătate dintr-un serviciu și cel mult o treime dintr-un produs. Wallet-ul se poate alimenta doar cu un abonament activ, '
+            .'Wallet-ul este un portofel în contul de client. La o încărcare de X lei clientul primește X lei sold principal și X lei bonus pentru servicii, în total 2X (de exemplu, 300 lei depuși: 300 lei sold și 300 lei bonus, în total 600). Bonusul se folosește doar la servicii. Produsele se plătesc din sold, iar din banii depuși cel mult o treime poate merge la produse (100 lei din 300). '
+            .'Bonusul poate acoperi cel mult jumătate din prețul unui serviciu. Wallet-ul se poate alimenta doar cu un abonament activ, '
             .'online cu cardul (dacă plata online este pornită) sau la clinică. Punctele și bonusurile nu sunt bani și nu se retrag în numerar. Contul: '.$url('/acces-cont');
 
         $faqs = Faq::query()->where('is_published', true)->orderBy('sort')->get();

@@ -22,7 +22,7 @@ Adminul, tableta de consimțământ, contractele PDF și emailurile interne răm
 | asigurare (nu se folosește pentru abonament) | insurance | biztosítás |
 | Wallet / portofel virtual | Wallet | Wallet (virtuális pénztárca) |
 | bonus servicii / bonus produse | service bonus / product bonus | szolgáltatási bónusz / termékbónusz |
-| bonus; din bonus, la produse | bonus; of the bonus, for products | bónusz; a bónuszból termékekre |
+| din sold, la produse | from the balance, for products | az egyenlegből termékekre |
 | puncte abonament | subscription points | előfizetési pontok |
 | programare | appointment | időpont / időpontfoglalás |
 | cerere de programare | appointment request | időpontkérés |

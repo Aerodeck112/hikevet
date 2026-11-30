@@ -129,7 +129,7 @@ class ViewClient extends ViewRecord
                     ->visible(fn () => $this->can(Permission::WALLET_OPERATE))
                     ->fillForm(fn (array $arguments) => ($r = isset($arguments['request']) ? WalletTopupRequest::query()->where('user_id', $this->record->id)->find($arguments['request']) : null)
                         ? ['request_id' => $r->id, 'amount' => (float) $r->amount] : [])
-                    ->modalDescription('La X lei depuși: X lei principal și 2X lei bonus, din care cel mult o treime la produse. Doar cu abonament activ.')
+                    ->modalDescription('La X lei depuși: X lei sold principal + X lei bonus pentru servicii (în total 2X). Din banii depuși, cel mult o treime la produse. Doar cu abonament activ.')
                     ->schema([
                         TextInput::make('amount')->label('Suma depusă la clinică (lei)')->numeric()->minValue(1)->required(),
                         Select::make('request_id')->label('Solicitare a clientului (opțional)')
@@ -149,7 +149,7 @@ class ViewClient extends ViewRecord
                     ->visible(fn () => $this->can(Permission::WALLET_OPERATE))
                     ->fillForm(fn (array $arguments) => ['category' => ($arguments['category'] ?? 'service') === 'product' ? 'product' : 'service', 'pet_id' => $arguments['pet'] ?? null])
                     ->schema([
-                        Select::make('category')->label('Tip')->options(['service' => 'Serviciu (bonus până la 50%)', 'product' => 'Produs (bonus până la 33,33%)'])->default('service')->required()->live(),
+                        Select::make('category')->label('Tip')->options(['service' => 'Serviciu (bonus până la 50%)', 'product' => 'Produs (doar din sold, cel mult o treime din banii depuși)'])->default('service')->required()->live(),
                         TextInput::make('name')->label('Denumire')->required()->maxLength(190)->live(onBlur: true),
                         TextInput::make('amount')->label('Valoare (lei)')->numeric()->minValue(0.01)->required()->live(onBlur: true),
                         Select::make('pet_id')->label('Animal')->options(fn () => $this->petOptions()),

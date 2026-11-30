@@ -119,7 +119,7 @@ class StripePaymentsTest extends TestCase
         $this->webhook(['type' => 'checkout.session.completed', 'data' => ['object' => $session]])->assertOk();
 
         $ledger = app(WalletLedger::class);
-        $this->assertSame([200.0, 400.0, 133.33], [$ledger->amount($this->client, BalanceType::WalletPrincipal), $ledger->amount($this->client, BalanceType::WalletServiceBonus),
+        $this->assertSame([200.0, 200.0, 66.67], [$ledger->amount($this->client, BalanceType::WalletPrincipal), $ledger->amount($this->client, BalanceType::WalletServiceBonus),
             $ledger->amount($this->client, BalanceType::WalletProductBonus)]);
         $this->assertSame('Plată online (Stripe)', $this->client->walletTransactions()->where('type', 'wallet_deposit_principal')->sole()->actor_name);
     }

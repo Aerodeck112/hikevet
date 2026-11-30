@@ -210,7 +210,7 @@
     <div class="wrap split" style="align-items:center">
         <div>
             <h2 class="display h-lg">{{ __('Wallet-ul HiKeVet') }}</h2>
-            <p class="measure" style="margin-top:1.25rem">{{ __('Cu abonament activ poți pune bani deoparte în Wallet. Pentru fiecare leu depus primești doi lei bonus, din care cel mult o treime se poate folosi la produse.') }}</p>
+            <p class="measure" style="margin-top:1.25rem">{{ __('Cu abonament activ poți pune bani deoparte în Wallet. Pentru fiecare leu depus primești încă un leu bonus pentru servicii. Din banii depuși, cel mult o treime se poate folosi la produse.') }}</p>
             <ul class="ticks">
                 <li><x-hv-icon name="check" /> {{ \App\Services\Payments\StripeCheckout::enabled() ? __('Alimentezi la clinică sau online, cu cardul, din contul tău.') : __('Alimentezi la clinică.') }}</li>
                 <li><x-hv-icon name="check" /> {{ __('Soldul și fiecare plată apar în contul tău de client.') }}</li>

@@ -14,22 +14,22 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * Registrul Wallet: portare a regulilor din hikevet-client-wallet-core 3.1.0.
+ * Registrul Wallet: portare a regulilor din hikevet-client-wallet-core 3.1.0, cu regula de bonus din 30.11.2026.
  *
  * Soldurile nu sunt stocate nicaieri: se calculeaza mereu ca suma a tranzactiilor.
  * Punctele de abonament si banii din Wallet sunt solduri separate; bonusurile nu sunt bani.
  *
- * Regula bonusului (din 30.11.2026): la X lei depusi clientul primeste un singur bonus de 2X lei (sold wallet_service_bonus),
- * din care cel mult o treime (2X/3) se poate folosi la produse. Soldul wallet_product_bonus nu mai este un bonus separat, ci
- * limita ramasa pentru produse: o plata de produs scade si bonusul, si limita. Bonusul disponibil pentru produse este
- * min(limita, bonus). La plata, bonusul acopera cel mult 1/2 dintr-un serviciu si 1/3 dintr-un produs (neschimbat).
+ * La X lei depusi: X lei sold principal (banii clientului) + X lei bonus, in total 2X.
+ * - Bonusul (sold wallet_service_bonus) se foloseste doar la servicii si acopera cel mult jumatate din pretul unui serviciu.
+ * - Produsele se platesc doar din soldul principal, fara bonus, si din banii depusi cel mult o treime (X/3) poate merge
+ *   la produse. Soldul wallet_product_bonus este limita ramasa pentru produse; o plata de produs scade si soldul, si limita.
  */
 class WalletLedger
 {
-    /** Bonusul acordat la o depunere: de doua ori suma depusa. */
-    public const BONUS_MULTIPLIER = 2;
+    /** Bonusul acordat la o depunere, fata de suma depusa (doar pentru servicii). */
+    public const BONUS_MULTIPLIER = 1;
 
-    /** Partea din bonus care se poate folosi la produse. */
+    /** Partea din banii depusi care se poate cheltui pe produse. */
     public const PRODUCT_SHARE = 1 / 3;
 
     /** Cuvinte din denumire care exclud automat bonusul (wallet_bonus_exclusion_reason, WAL:858). */
@@ -49,8 +49,8 @@ class WalletLedger
     }
 
     /**
-     * bonus = bonusul total; service_bonus = cat se poate folosi la servicii (tot bonusul);
-     * product_bonus = cat se poate folosi la produse (limita ramasa, dar nu mai mult decat bonusul).
+     * bonus / service_bonus = bonusul pentru servicii; product_limit = cat din banii depusi mai poate merge la produse;
+     * product_bonus = cat se poate plati acum la produse (limita, dar nu mai mult decat soldul principal).
      *
      * @return array{subscription_points:int,principal:float,bonus:float,service_bonus:float,product_bonus:float,product_limit:float,service_buying_power:float,product_buying_power:float}
      */
@@ -59,17 +59,17 @@ class WalletLedger
         $p = max(0, $this->amount($user, BalanceType::WalletPrincipal));
         $s = max(0, $this->amount($user, BalanceType::WalletServiceBonus));
         $limit = max(0, $this->amount($user, BalanceType::WalletProductBonus));
-        $r = min($limit, $s);
+        $products = min($limit, $p);
 
         return [
             'subscription_points' => $this->points($user),
             'principal' => round($p, 2),
             'bonus' => round($s, 2),
             'service_bonus' => round($s, 2),
-            'product_bonus' => round($r, 2),
+            'product_bonus' => round($products, 2),
             'product_limit' => round($limit, 2),
             'service_buying_power' => round($p + min($s, $p), 2),
-            'product_buying_power' => round($p + min($r, $p / 2), 2),
+            'product_buying_power' => round($products, 2),
         ];
     }
 
@@ -90,16 +90,14 @@ class WalletLedger
         ]);
     }
 
-    /** Bonusul si limita pentru produse acordate la o depunere de $amount lei. @return array{bonus:float,product_limit:float} */
+    /** Bonusul (servicii) si partea pentru produse la o depunere de $amount lei. @return array{bonus:float,product_limit:float} */
     public static function bonusFor(float $amount): array
     {
-        $bonus = round($amount * self::BONUS_MULTIPLIER, 2);
-
-        return ['bonus' => $bonus, 'product_limit' => round($bonus * self::PRODUCT_SHARE, 2)];
+        return ['bonus' => round($amount * self::BONUS_MULTIPLIER, 2), 'product_limit' => round($amount * self::PRODUCT_SHARE, 2)];
     }
 
     /**
-     * Alimentare: X lei principal + 2X lei bonus, din care cel mult 2X/3 la produse. La clinica $actor este
+     * Alimentare: X lei principal + X lei bonus pentru servicii; din cei X lei, cel mult X/3 la produse. La clinica $actor este
      * angajatul; la plata online cu cardul $actor lipseste, iar $idempotencyKey (sesiunea Stripe) impiedica dubla creditare.
      */
     public function deposit(User $user, float $amount, ?User $actor, string $note = '', ?string $idempotencyKey = null, ?string $actorName = null): WalletTransaction
@@ -116,15 +114,15 @@ class WalletLedger
             ['bonus' => $bonus, 'product_limit' => $limit] = self::bonusFor($amount);
             $main = $this->record($user, 'wallet_deposit_principal', BalanceType::WalletPrincipal, $amount, 0,
                 'Depunere client'.($note ? ' | '.$note : ''), 'wallet_credit', 0, $actor, null, $idempotencyKey, null, $actorName);
-            $this->record($user, 'wallet_bonus', BalanceType::WalletServiceBonus, $bonus, 0, 'Bonus 200% (dublul sumei depuse)', 'wallet_credit', $main->id, $actor,
+            $this->record($user, 'wallet_bonus_services', BalanceType::WalletServiceBonus, $bonus, 0, 'Bonus 100% servicii', 'wallet_credit', $main->id, $actor,
                 null, $idempotencyKey ? $idempotencyKey.':services' : null, null, $actorName);
-            $this->record($user, 'wallet_bonus_product_limit', BalanceType::WalletProductBonus, $limit, 0, 'Din bonus, cel mult o treime la produse', 'wallet_credit', $main->id, $actor,
+            $this->record($user, 'wallet_product_limit', BalanceType::WalletProductBonus, $limit, 0, 'Din suma depusă, cel mult o treime la produse', 'wallet_credit', $main->id, $actor,
                 null, $idempotencyKey ? $idempotencyKey.':products' : null, null, $actorName);
 
             Audit::log('wallet.deposit', $main, "Alimentare Wallet {$amount} lei", null, ['amount' => $amount, 'bonus' => $bonus], $user->id);
             $this->notifier->client($user, 'Wallet promoțional alimentat', sprintf(
-                'Principal: <strong>%s lei</strong>.<br>Bonus: <strong>%s lei</strong>, din care cel mult <strong>%s lei</strong> la produse.',
-                self::money($amount), self::money($bonus), self::money($limit)), 'wallet_credit', $main->id);
+                'Sold principal: <strong>%s lei</strong>, din care cel mult <strong>%s lei</strong> la produse.<br>Bonus pentru servicii: <strong>%s lei</strong>.',
+                self::money($amount), self::money($limit), self::money($bonus)), 'wallet_credit', $main->id);
 
             return $main;
         });
@@ -142,21 +140,25 @@ class WalletLedger
         return '';
     }
 
-    /** @return array{principal_used:float,bonus_used:float,bonus_type:BalanceType,sufficient:bool} */
+    /**
+     * Serviciu: bonusul acopera cel mult jumatate din pret, restul din soldul principal.
+     * Produs: totul din soldul principal, in limita partii din banii depusi care poate merge la produse.
+     *
+     * @return array{principal_used:float,bonus_used:float,bonus_type:BalanceType,sufficient:bool,limit_ok:bool}
+     */
     public function calculatePurchase(User $user, string $category, float $amount, bool $bonusBlocked = false): array
     {
-        $category = $category === 'product' ? 'product' : 'service';
         $amount = max(0, round($amount, 2));
         $b = $this->balances($user);
-        // La produse, bonus_balance_type = WalletProductBonus inseamna: se scade din bonus si din limita pentru produse.
-        $bonusType = $category === 'product' ? BalanceType::WalletProductBonus : BalanceType::WalletServiceBonus;
-        $available = $category === 'product' ? $b['product_bonus'] : $b['service_bonus'];
-        $cap = $bonusBlocked ? 0 : ($category === 'product' ? round($amount / 3, 2) : round($amount / 2, 2));
-        $bonus = min($available, $cap);
+        if ($category === 'product') {
+            return ['principal_used' => $amount, 'bonus_used' => 0.0, 'bonus_type' => BalanceType::WalletProductBonus,
+                'sufficient' => $amount <= $b['principal'] + 0.0001 && $amount <= $b['product_limit'] + 0.0001, 'limit_ok' => $amount <= $b['product_limit'] + 0.0001];
+        }
+        $bonus = $bonusBlocked ? 0 : min($b['service_bonus'], round($amount / 2, 2));
         $principal = round($amount - $bonus, 2);
 
-        return ['principal_used' => $principal, 'bonus_used' => round($bonus, 2), 'bonus_type' => $bonusType,
-            'sufficient' => $principal <= $b['principal'] + 0.0001];
+        return ['principal_used' => $principal, 'bonus_used' => round($bonus, 2), 'bonus_type' => BalanceType::WalletServiceBonus,
+            'sufficient' => $principal <= $b['principal'] + 0.0001, 'limit_ok' => true];
     }
 
     /** Plata unui serviciu sau produs din Wallet (handle_wallet_purchase). */
@@ -175,6 +177,9 @@ class WalletLedger
             $blocked = $manualBonusBlock || $reason !== '';
             $calc = $this->calculatePurchase($user, $category, $amount, $blocked);
 
+            if (! $calc['limit_ok']) {
+                throw new DomainException('Din banii depuși, la produse se mai pot folosi doar '.self::money($this->balances($user)['product_limit']).' lei (cel mult o treime din fiecare depunere).');
+            }
             if (! $calc['sufficient']) {
                 throw new DomainException('Sold principal insuficient. Necesar: '.self::money($calc['principal_used']).' lei.');
             }
@@ -193,11 +198,10 @@ class WalletLedger
 
             $this->record($user, 'wallet_purchase_principal', BalanceType::WalletPrincipal, -$calc['principal_used'], 0, $note, 'wallet_purchase', $treatment->id, $actor, $pet);
             if ($calc['bonus_used'] > 0) {
-                $this->record($user, $category === 'product' ? 'wallet_product_bonus_spend' : 'wallet_service_bonus_spend',
-                    BalanceType::WalletServiceBonus, -$calc['bonus_used'], 0, $note, 'wallet_purchase', $treatment->id, $actor, $pet);
-                if ($category === 'product') {
-                    $this->record($user, 'wallet_product_limit_spend', BalanceType::WalletProductBonus, -$calc['bonus_used'], 0, $note, 'wallet_purchase', $treatment->id, $actor, $pet);
-                }
+                $this->record($user, 'wallet_service_bonus_spend', BalanceType::WalletServiceBonus, -$calc['bonus_used'], 0, $note, 'wallet_purchase', $treatment->id, $actor, $pet);
+            }
+            if ($category === 'product') {
+                $this->record($user, 'wallet_product_limit_spend', BalanceType::WalletProductBonus, -$calc['principal_used'], 0, $note, 'wallet_purchase', $treatment->id, $actor, $pet);
             }
 
             Audit::log('wallet.purchase', $treatment, $note, null, ['amount' => $amount, 'principal' => $calc['principal_used'], 'bonus' => $calc['bonus_used']], $user->id);
@@ -298,11 +302,10 @@ class WalletLedger
             } else {
                 $this->record($user, 'wallet_purchase_reversal', BalanceType::WalletPrincipal, (float) $treatment->principal_used, 0, $note, 'treatment_delete', $treatment->id, $actor);
                 if ((float) $treatment->bonus_used > 0) {
-                    // Bonusul revine in sold; la produse revine si limita pentru produse.
                     $this->record($user, 'wallet_bonus_reversal', BalanceType::WalletServiceBonus, (float) $treatment->bonus_used, 0, $note, 'treatment_delete', $treatment->id, $actor);
-                    if ($treatment->bonus_balance_type === BalanceType::WalletProductBonus->value) {
-                        $this->record($user, 'wallet_product_limit_reversal', BalanceType::WalletProductBonus, (float) $treatment->bonus_used, 0, $note, 'treatment_delete', $treatment->id, $actor);
-                    }
+                }
+                if ($treatment->payment_category === 'product') {
+                    $this->record($user, 'wallet_product_limit_reversal', BalanceType::WalletProductBonus, (float) $treatment->principal_used, 0, $note, 'treatment_delete', $treatment->id, $actor);
                 }
             }
 
@@ -328,19 +331,20 @@ class WalletLedger
                 }
                 $this->record($user, 'treatment_restore_consume', BalanceType::Subscription, 0, -(int) $treatment->points_used, $note, 'treatment_restore', $treatment->id, $actor);
             } else {
-                $isProduct = $treatment->bonus_balance_type === BalanceType::WalletProductBonus->value;
+                $isProduct = $treatment->payment_category === 'product';
+                $principal = (float) $treatment->principal_used;
                 $bonus = (float) $treatment->bonus_used;
-                if ($this->amount($user, BalanceType::WalletPrincipal) + 0.0001 < (float) $treatment->principal_used
+                if ($this->amount($user, BalanceType::WalletPrincipal) + 0.0001 < $principal
                     || ($bonus > 0 && $this->amount($user, BalanceType::WalletServiceBonus) + 0.0001 < $bonus)
-                    || ($bonus > 0 && $isProduct && $this->amount($user, BalanceType::WalletProductBonus) + 0.0001 < $bonus)) {
+                    || ($isProduct && $this->amount($user, BalanceType::WalletProductBonus) + 0.0001 < $principal)) {
                     throw new DomainException('Sold insuficient pentru restaurare.');
                 }
-                $this->record($user, 'wallet_restore_consume', BalanceType::WalletPrincipal, -(float) $treatment->principal_used, 0, $note, 'treatment_restore', $treatment->id, $actor);
+                $this->record($user, 'wallet_restore_consume', BalanceType::WalletPrincipal, -$principal, 0, $note, 'treatment_restore', $treatment->id, $actor);
                 if ($bonus > 0) {
                     $this->record($user, 'wallet_bonus_restore_consume', BalanceType::WalletServiceBonus, -$bonus, 0, $note, 'treatment_restore', $treatment->id, $actor);
-                    if ($isProduct) {
-                        $this->record($user, 'wallet_product_limit_restore_consume', BalanceType::WalletProductBonus, -$bonus, 0, $note, 'treatment_restore', $treatment->id, $actor);
-                    }
+                }
+                if ($isProduct) {
+                    $this->record($user, 'wallet_product_limit_restore_consume', BalanceType::WalletProductBonus, -$principal, 0, $note, 'treatment_restore', $treatment->id, $actor);
                 }
             }
 

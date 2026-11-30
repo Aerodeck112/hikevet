@@ -51,7 +51,7 @@ Starea fiecărei funcții față de sistemul WordPress, la 17.11.2026 (secțiune
 
 | Funcție | Stare | Observații |
 |---|---|---|
-| Alimentare: X principal + 2X bonus, din care cel mult o treime la produse (regula din 30.11.2026; înainte X servicii + X/2 produse) | ✅ | doar cu abonament activ; depunerile vechi recalculate la 0.7.1 |
+| Alimentare: X principal + X bonus doar pentru servicii (în total 2X); din banii depuși, cel mult X/3 la produse (regula din 30.11.2026; înainte și X/2 bonus produse) | ✅ | doar cu abonament activ; soldurile vechi recalculate la 0.7.2 |
 | Alimentare și plata abonamentului online cu cardul (Stripe) | ✅ nou | testat cu Stripe simulat; factura se emite manual și se trece în *Plăți online* (`docs/PLATI_ONLINE.md`) |
 | Plată: bonus cel mult 1/2 la servicii, 1/3 la produse | ✅ | |
 | Excluderea automată și manuală a bonusului | ✅ | aceeași listă de cuvinte |
