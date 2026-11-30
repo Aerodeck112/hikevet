@@ -13,6 +13,7 @@ use App\Http\Controllers\Site\ContactController;
 use App\Http\Controllers\Site\SitemapController;
 use App\Http\Controllers\Subscriptions\ConfiguratorController;
 use App\Http\Controllers\Tablet\ConsentTabletController;
+use App\Http\Controllers\Tablet\ReceptionTabletController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/sitemap.xml', [SitemapController::class, 'sitemap']);
@@ -45,6 +46,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/panou-cont/plata/{payment}/confirmare', [PaymentController::class, 'confirm'])->name('account.pay.confirm');
     Route::get('/panou-cont/plata/{payment}/renuntare', [PaymentController::class, 'cancel'])->name('account.pay.cancel');
 });
+
+// Tableta de receptie: pauza cu slide-uri, cod de 6 cifre, documente trimise din admin, abonament in clinica.
+Route::get('/tableta', [ReceptionTabletController::class, 'index'])->name('reception-tablet');
+Route::post('/tableta/asociere', [ReceptionTabletController::class, 'pair'])->middleware('throttle:consent-code');
+Route::get('/tableta/stare', [ReceptionTabletController::class, 'state'])->middleware('throttle:tablet');
+Route::get('/tableta/abonament', [ReceptionTabletController::class, 'contract']);
+Route::get('/tableta/manifest.webmanifest', [ReceptionTabletController::class, 'manifest']);
 
 // Consimtamant pe tableta: pagina fixa + cod de 6 cifre.
 Route::get('/consimtamant-tableta', [ConsentTabletController::class, 'index'])->name('tablet');

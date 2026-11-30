@@ -24,7 +24,7 @@
     "src": "node_modules/@fontsource-variable/jost/files/jost-latin-wght-normal.woff2"
   },
   "resources/css/admin.css": {
-    "file": "assets/admin-xdX4llH3.css",
+    "file": "assets/admin-BgjaIO8Q.css",
     "name": "admin",
     "names": [
       "admin.css"
@@ -33,7 +33,7 @@
     "isEntry": true
   },
   "resources/css/site.css": {
-    "file": "assets/site-JGeEd8ek.css",
+    "file": "assets/site-BLDzpuxp.css",
     "name": "site",
     "names": [
       "site.css"
@@ -50,7 +50,7 @@
     ]
   },
   "resources/js/mural.js": {
-    "file": "assets/mural-ZnVJiQUU.js",
+    "file": "assets/mural-CpB9aQX4.js",
     "name": "mural",
     "src": "resources/js/mural.js",
     "isDynamicEntry": true,
@@ -59,7 +59,7 @@
     ]
   },
   "resources/js/site.js": {
-    "file": "assets/site-C-cLi7Mh.js",
+    "file": "assets/site-pj1Io-vM.js",
     "name": "site",
     "src": "resources/js/site.js",
     "isEntry": true,

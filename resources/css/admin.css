@@ -419,3 +419,24 @@
   .gd-body > section { break-inside: avoid; border: 0; padding: .5rem 0; }
   .gd-faq { display: block; } .gd-faq p { display: block; }
 }
+
+/* ---------- Tableta de receptie ---------- */
+.tbl-head { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; align-items: flex-start; margin-bottom: .75rem; }
+.tbl-head-actions, .tbl-row-actions { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+.tbl-link { color: #0e7a50; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.tbl-pairing { background: #fff8e1; border: 2px dashed #f2b632; border-radius: 1rem; padding: 1rem 1.25rem; margin-bottom: .9rem; }
+.tbl-code { font-size: 2.6rem; font-weight: 800; letter-spacing: .12em; color: #1f1638; line-height: 1.1; margin: .25rem 0; }
+.tbl-device { display: flex; align-items: center; gap: .85rem; padding: .7rem 0; border-top: 1px solid rgb(244 244 245); }
+.tbl-device-main { flex: 1; display: grid; gap: .1rem; }
+.tbl-light { width: .9rem; height: .9rem; border-radius: 50%; background: #a1a1aa; flex: none; }
+.tbl-light.is-on { background: #21b073; box-shadow: 0 0 0 6px rgba(33, 176, 115, .18); animation: hv-pulse 2s infinite; }
+.tbl-empty { padding: .5rem 0; }
+.tbl-row { display: flex; justify-content: space-between; gap: .75rem; align-items: center; padding: .6rem 0; border-top: 1px solid rgb(244 244 245); }
+.tbl-row > div:first-child { display: grid; gap: .1rem; }
+.tbl-slides { list-style: none; padding: 0; margin: 0; display: grid; gap: .4rem; counter-reset: s; }
+.tbl-slides li { display: flex; gap: .6rem; align-items: baseline; counter-increment: s; }
+.tbl-slides li::before { content: counter(s); font-weight: 700; color: #71717a; width: 1.2rem; }
+.tbl-slide-kind { display: inline-block; min-width: 7.5rem; font-size: .78rem; font-weight: 700; background: #e9f7f0; color: #0e7a50; border-radius: 999px; padding: .1rem .6rem; }
+.tbl-steps { padding-left: 1.2rem; display: grid; gap: .45rem; margin-bottom: .6rem; list-style: decimal; }
+.dark .tbl-code { color: #fff; }
+.dark .tbl-pairing { background: rgba(242, 182, 50, .12); }

@@ -23,6 +23,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(\App\Services\Assistant\AssistantClient::class, \App\Services\Assistant\ClaudeAssistantClient::class);
         $this->app->singleton(\App\Services\Cron\CronMonitor::class);
+        $this->app->scoped(\App\Services\Tablet\TabletHub::class);
     }
 
     public function boot(): void
@@ -66,6 +67,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('forms', fn (Request $r) => Limit::perMinute(5)->by($r->ip()));
         RateLimiter::for('contract', fn (Request $r) => Limit::perMinute(4)->by($r->ip()));
         RateLimiter::for('consent-code', fn (Request $r) => Limit::perMinute(8)->by($r->ip()));
+        RateLimiter::for('tablet', fn (Request $r) => Limit::perMinute(90)->by($r->ip()));
         RateLimiter::for('booking', fn (Request $r) => Limit::perMinute(6)->by($r->ip()));
         RateLimiter::for('assistant', fn (Request $r) => Limit::perMinute(10)->by($r->ip()));
 
@@ -82,6 +84,11 @@ class AppServiceProvider extends ServiceProvider
             ];
             request()->attributes->set('hv.clinic', $clinic);
             $view->with('clinic', $clinic);
+        });
+
+        // Pe tableta de receptie, paginile de semnare au mod „kiosk”: fara legaturi spre site, cu revenire la pauza.
+        View::composer(['layouts.bare', 'tablet.*'], function ($view) {
+            $view->with('kiosk', app(\App\Services\Tablet\TabletHub::class)->device(request()) !== null);
         });
     }
 }

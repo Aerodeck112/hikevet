@@ -4,6 +4,7 @@
 @import '@fontsource-variable/bricolage-grotesque/wght.css';
 @import '@fontsource-variable/jost/wght.css';
 @import './mural.css';
+@import './tablet.css';
 
 :root {
   /* Culorile muralului */

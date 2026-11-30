@@ -44,3 +44,6 @@ Thumbs.db
 
 # Episoadele video se livreaza separat (pachet media), nu prin Git sau prin actualizari
 /public/media/episoade/*.mp4
+
+# Fisierele incarcate din admin (productie); nu se versioneaza
+/public/uploads/

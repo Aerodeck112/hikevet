@@ -5,6 +5,7 @@ namespace App\Services\Consents;
 use App\Enums\ConsentStatus;
 use App\Models\Consent;
 use App\Models\User;
+use App\Services\Tablet\TabletHub;
 use App\Support\Audit;
 use App\Support\Settings;
 use DomainException;
@@ -103,6 +104,7 @@ class ConsentService
         $consent->save();
 
         Audit::log('consent.created', $consent, 'Consimțământ creat pentru '.$payload['owner_name'].' / '.$payload['pet_name'], null, null, $consent->client_id);
+        app(TabletHub::class)->offerConsent($consent, $actor);
 
         return [$consent, $code];
     }
@@ -124,6 +126,7 @@ class ConsentService
         $consent->failed_attempts = 0;
         $consent->save();
         Audit::log('consent.code_regenerated', $consent, 'Cod nou pentru tabletă');
+        app(TabletHub::class)->offerConsent($consent, auth()->user());
 
         return $code;
     }

@@ -1,5 +1,31 @@
 # Jurnal de modificări
 
+## 0.8.0 – 01.12.2026
+
+### Tableta de recepție (Surface Go 4)
+- **CRM → Tableta de recepție**: tableta din clinică afișează pagina hikevet.ro/tableta pe tot ecranul. Se asociază
+  o singură dată cu un cod de 6 cifre (valabil 10 minute); rămâne asociată până o deconectezi din admin.
+- **Pauza**: când nimeni nu atinge tableta, rulează singure slide-urile: bun venit cu Raza și Hiko, programul
+  clinicii (din Setări clinică), telefonul de urgență, certificările clinicii și reclamele / anunțurile încărcate.
+- **Certificări și reclame** (CRM → Tabletă: certificări și reclame): imagini JPG/PNG/WEBP sau videoclipuri MP4,
+  cu titlu, text, durată, ordine (tragere), perioadă de afișare și buton de oprire. Reclamele video rulează fără sunet
+  (se poate schimba din Setări).
+- **Documente trimise instant**: când recepția generează codul de 6 cifre al unui consimțământ, documentul se deschide
+  singur pe tabletă (în 2 secunde); clientul semnează cu degetul sau cu stylusul. Butonul „Trimite pe tabletă” există
+  și pe pagina consimțământului și în lista „De semnat pe tabletă”. Codul rămâne valabil: clientul îl poate scrie și
+  singur, pe tastatura mare de pe tabletă.
+- **Abonament în clinică**: „Abonament nou pe tabletă” deschide pe tabletă formularul de abonament (același ca pe site);
+  clientul îl completează și îl semnează. Documentele legale se deschid peste formular, fără să iasă din aplicație.
+- După semnare, tableta arată „Mulțumim!” și revine la pauză; după 45 de secunde fără atingere revine singură la pauză;
+  un document lăsat deschis 10 minute se închide singur. Tableta ține ecranul aprins.
+- Din admin se vede dacă tableta e pornită și ce afișează; se poate trimite înapoi la pauză, reîncărca sau deconecta.
+- **Pornire pentru Windows**: fișier .cmd care deschide tableta în Microsoft Edge, ca aplicație pe tot ecranul; pus în
+  folderul Startup, pornește singur la deschiderea tabletei.
+
+### Corectat
+- Semnătura de pe pagina consimțământului pe tabletă nu ajungea la server (mesajul „Semnătura proprietarului nu este
+  validă”), din cauza felului în care formularul căuta chenarul de semnătură. Acum se trimite corect.
+
 ## 0.7.2 – 30.11.2026
 
 ### Wallet: regula corectă de bonus (înlocuiește 0.7.1)

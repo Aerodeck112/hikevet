@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Consent;
 use App\Services\Consents\ConsentService;
 use App\Services\Seo\Seo;
+use App\Services\Tablet\TabletHub;
 use DomainException;
 use Illuminate\Http\Request;
 
@@ -16,10 +17,14 @@ use Illuminate\Http\Request;
  */
 class ConsentTabletController extends Controller
 {
-    private const SESSION_KEY = 'tablet_consent_id';
+    public const SESSION_KEY = 'tablet_consent_id';
 
     public function index(Request $request, Seo $seo)
     {
+        // Tableta de receptie are ecranul ei, cu cod, documente trimise din admin si pauza cu slide-uri.
+        if (app(TabletHub::class)->device($request)) {
+            return redirect(url('/tableta/'));
+        }
         $seo->page('Consimțământ pe tabletă');
         $seo->noindex = true;
 
@@ -32,7 +37,11 @@ class ConsentTabletController extends Controller
         $consent = $consents->findByCode($data['code']);
 
         if (! $consent) {
-            // Acelasi mesaj pentru cod gresit, expirat sau blocat.
+            // Acelasi mesaj pentru cod gresit, expirat sau blocat. Pe tableta de receptie mesajul vine din adresa.
+            if (app(TabletHub::class)->device($request)) {
+                return redirect(url('/tableta/').'?cod=invalid');
+            }
+
             return back()->withErrors(['code' => 'Codul nu este valid sau a expirat. Cere un cod nou la recepție.']);
         }
 
@@ -46,7 +55,7 @@ class ConsentTabletController extends Controller
     {
         $consent = $this->current($request);
         if (! $consent) {
-            return redirect()->route('tablet');
+            return redirect($this->home($request));
         }
         $seo->page('Consimțământ informat');
         $seo->noindex = true;
@@ -70,15 +79,23 @@ class ConsentTabletController extends Controller
         }
 
         $request->session()->forget(self::SESSION_KEY);
+        // Pe tableta de receptie, mesajul de multumire vine din adresa: o cerere de fundal a tabletei ar consuma mesajul din sesiune.
+        $kiosk = app(TabletHub::class)->device($request) !== null;
 
-        return redirect()->route('tablet')->with('signed', true);
+        return redirect($this->home($request).($kiosk ? '?semnat=1' : ''))->with('signed', true);
     }
 
     public function close(Request $request)
     {
         $request->session()->forget(self::SESSION_KEY);
 
-        return redirect()->route('tablet');
+        return redirect($this->home($request));
+    }
+
+    /** Dupa semnare sau inchidere, tableta de receptie revine la ecranul ei; altfel, la pagina cu codul. */
+    private function home(Request $request): string
+    {
+        return app(TabletHub::class)->device($request) ? url('/tableta/') : route('tablet');
     }
 
     private function current(Request $request): ?Consent

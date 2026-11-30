@@ -37,6 +37,14 @@ class ViewConsent extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('toTablet')->label('Trimite pe tabletă')->icon('heroicon-o-device-tablet')
+                ->visible(fn () => $this->record->status === ConsentStatus::Pending)
+                ->action(function () {
+                    $hub = app(\App\Services\Tablet\TabletHub::class);
+                    $hub->push('consent', ['consent_id' => $this->record->id], auth()->user());
+                    \Filament\Notifications\Notification::make()->title($hub->anyOnline() ? 'Documentul se deschide pe tableta de recepție.' : 'Tableta nu e pornită; documentul se deschide când pornește (în 15 minute).')
+                        ->success()->send();
+                }),
             Action::make('newCode')->label('Cod nou pentru tabletă')->icon('heroicon-o-key')
                 ->visible(fn () => $this->record->status === ConsentStatus::Pending)->requiresConfirmation()
                 ->modalDescription('Codul vechi nu va mai funcționa.')
