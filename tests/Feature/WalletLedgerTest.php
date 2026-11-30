@@ -45,15 +45,16 @@ class WalletLedgerTest extends TestCase
         $this->ledger->deposit($this->client, 100, $this->doctor);
     }
 
-    public function test_deposit_of_100_gives_100_principal_100_service_bonus_50_product_bonus(): void
+    public function test_deposit_of_300_gives_300_principal_and_600_bonus_of_which_200_for_products(): void
     {
         $this->activate();
-        $this->ledger->deposit($this->client, 100, $this->doctor);
+        $this->ledger->deposit($this->client, 300, $this->doctor);
         $b = $this->ledger->balances($this->client);
 
-        $this->assertSame([100.0, 100.0, 50.0], [$b['principal'], $b['service_bonus'], $b['product_bonus']]);
-        $this->assertSame(200.0, $b['service_buying_power']);
-        $this->assertSame(150.0, $b['product_buying_power']);
+        $this->assertSame([300.0, 600.0, 600.0, 200.0], [$b['principal'], $b['bonus'], $b['service_bonus'], $b['product_bonus']]);
+        // Bonusul acopera cel mult jumatate dintr-un serviciu si o treime dintr-un produs.
+        $this->assertSame(600.0, $b['service_buying_power']);
+        $this->assertSame(450.0, $b['product_buying_power']);
         $this->assertSame(248, $b['subscription_points'], 'Punctele de abonament nu se amesteca cu Wallet-ul.');
     }
 
@@ -68,8 +69,35 @@ class WalletLedgerTest extends TestCase
         $product = $this->ledger->purchase($this->client, 'product', 'Hrană dietetică', 90, $this->doctor);
         $this->assertSame(['60.00', '30.00'], [$product->principal_used, $product->bonus_used]);
 
+        // Bonusul unic scade cu 60 + 30; limita pentru produse scade doar cu cei 30 folositi la produs.
         $b = $this->ledger->balances($this->client);
-        $this->assertSame([180.0, 240.0, 120.0], [$b['principal'], $b['service_bonus'], $b['product_bonus']]);
+        $this->assertSame([180.0, 510.0, 170.0], [$b['principal'], $b['bonus'], $b['product_bonus']]);
+    }
+
+    public function test_product_bonus_is_capped_by_a_third_of_the_bonus_and_by_what_is_left_of_it(): void
+    {
+        $this->activate();
+        $this->ledger->deposit($this->client, 300, $this->doctor);
+
+        // La produse, bonusul acopera o treime din pret si nu poate depasi limita ramasa (o treime din bonusul primit).
+        $product = $this->ledger->purchase($this->client, 'product', 'Hrană 12 kg', 450, $this->doctor);
+        $this->assertSame(['300.00', '150.00'], [$product->principal_used, $product->bonus_used]);
+        $this->ledger->deposit($this->client, 300, $this->doctor);
+        $second = $this->ledger->purchase($this->client, 'product', 'Hrană 12 kg', 450, $this->doctor);
+        $this->assertSame('150.00', $second->bonus_used);
+        $b = $this->ledger->balances($this->client);
+        $this->assertSame([900.0, 100.0], [$b['bonus'], $b['product_bonus']]);
+
+        // Serviciile pot folosi tot bonusul; cand bonusul scade sub limita, si limita pentru produse scade.
+        $this->ledger->deposit($this->client, 2000, $this->doctor);
+        $this->ledger->purchase($this->client, 'service', 'Intervenție', 2000, $this->doctor);
+        $b = $this->ledger->balances($this->client);
+        $this->assertSame(3900.0, $b['bonus']);
+
+        // Stergerea unei plati de produs da inapoi si bonusul, si limita.
+        $this->ledger->deleteTreatment($second, 'introdus greșit', $this->doctor);
+        $b = $this->ledger->balances($this->client);
+        $this->assertSame([4050.0, round(100 + 4000 / 3 + 150, 2)], [$b['bonus'], $b['product_bonus']]);
     }
 
     public function test_bonus_is_excluded_for_medication_and_external_cost_items_and_on_manual_block(): void
@@ -156,11 +184,11 @@ class WalletLedgerTest extends TestCase
 
         $this->ledger->deleteTreatment($treatment, 'introdus greșit', $this->doctor);
         $b = $this->ledger->balances($this->client);
-        $this->assertSame([200.0, 200.0], [$b['principal'], $b['service_bonus']]);
+        $this->assertSame([200.0, 400.0], [$b['principal'], $b['service_bonus']]);
 
         $this->ledger->restoreTreatment($treatment->refresh(), $this->doctor);
         $b = $this->ledger->balances($this->client);
-        $this->assertSame([150.0, 150.0], [$b['principal'], $b['service_bonus']]);
+        $this->assertSame([150.0, 350.0], [$b['principal'], $b['service_bonus']]);
         $this->assertNull($treatment->refresh()->deleted_at);
     }
 

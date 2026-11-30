@@ -15,12 +15,12 @@
         <div class="jar jar--service">
             <div class="jar-glass"><span class="jar-fill" :style="'--h:' + bar(serviceBonus) + '%'"></span></div>
             <strong x-text="@js(__(':amount lei')).replace(':amount', money(serviceBonus))"></strong>
-            <span>{{ __('Bonus pentru servicii') }}</span>
+            <span>{{ __('Bonus (dublul sumei)') }}</span>
         </div>
         <div class="jar jar--product">
             <div class="jar-glass"><span class="jar-fill" :style="'--h:' + bar(productBonus) + '%'"></span></div>
             <strong x-text="@js(__(':amount lei')).replace(':amount', money(productBonus))"></strong>
-            <span>{{ __('Bonus pentru produse') }}</span>
+            <span>{{ __('Din bonus, maximum la produse') }}</span>
         </div>
     </div>
     <p class="walletsim-total">{!! __('În Wallet ai în total :total pentru :amount lei depuși.', ['total' => '<strong x-text="'.e(\Illuminate\Support\Js::from(__(':amount lei'))).'.replace(\':amount\', money(total))"></strong>', 'amount' => '<span x-text="money(amount)"></span>']) !!}</p>
@@ -34,8 +34,8 @@
         </div>
     </div>
     <ul class="walletsim-rules">
-        <li>{{ __('Bonusul pentru servicii acoperă cel mult jumătate din prețul unui serviciu; restul se plătește din soldul principal.') }}</li>
-        <li>{{ __('Bonusul pentru produse acoperă cel mult o treime din prețul unui produs.') }}</li>
+        <li>{{ __('Primești bonus dublul sumei depuse. Din bonus, cel mult o treime se poate folosi la produse.') }}</li>
+        <li>{{ __('La plată, bonusul acoperă cel mult jumătate din prețul unui serviciu sau o treime din prețul unui produs; restul se plătește din soldul principal.') }}</li>
         <li>{{ __('Bonusul nu se folosește la medicamente, consumabile și analize trimise la laboratoare externe.') }}</li>
         <li>{{ __('Wallet-ul se alimentează doar cât timp ai un abonament activ.') }}</li>
     </ul>

@@ -829,5 +829,16 @@
     "Toate": "Mind",
     "Puncte": "Pontok",
     "Emailul de cont: :email. Pentru a-l schimba, scrie-ne.": "A fiók e-mail címe: :email. Ha módosítanád, írj nekünk.",
-    "Schimbă parola": "Jelszó módosítása"
+    "Schimbă parola": "Jelszó módosítása",
+    "Bonus (dublul sumei)": "Bónusz (az összeg kétszerese)",
+    "Din bonus, maximum la produse": "A bónuszból legfeljebb termékekre",
+    "Primești bonus dublul sumei depuse. Din bonus, cel mult o treime se poate folosi la produse.": "A befizetett összeg kétszeresét kapod bónuszként. A bónusz legfeljebb egyharmada használható termékekre.",
+    "La plată, bonusul acoperă cel mult jumătate din prețul unui serviciu sau o treime din prețul unui produs; restul se plătește din soldul principal.": "Fizetéskor a bónusz legfeljebb egy szolgáltatás árának felét vagy egy termék árának egyharmadát fedezi; a többi a fő egyenlegből fizetendő.",
+    "+ :bonus lei bonus, din care până la :product lei la produse": "+ :bonus lej bónusz, ebből legfeljebb :product lej termékekre",
+    "Bonus": "Bónusz",
+    "Din bonus, la produse": "A bónuszból termékekre",
+    "Pentru fiecare leu depus primești doi lei bonus. Din bonus, cel mult o treime se poate folosi la produse. La plată, bonusul acoperă cel mult jumătate din prețul unui serviciu sau o treime din prețul unui produs; restul se ia din soldul principal.": "Minden befizetett lej után két lej bónuszt kapsz. A bónusz legfeljebb egyharmada használható termékekre. Fizetéskor a bónusz legfeljebb egy szolgáltatás árának felét vagy egy termék árának egyharmadát fedezi; a többi a fő egyenlegből megy.",
+    "Exemplu: depui 300 lei și ai 300 lei sold și 600 lei bonus, din care cel mult 200 lei la produse. Un serviciu de 300 lei se plătește cu 150 lei bonus + 150 lei din sold.": "Példa: befizetsz 300 lejt, és 300 lej egyenleget meg 600 lej bónuszt kapsz, ebből legfeljebb 200 lejt termékekre. Egy 300 lejes szolgáltatást 150 lej bónuszból + 150 lej egyenlegből fizetsz.",
+    "din care la produse, maximum": "ebből termékekre, legfeljebb",
+    "Cu abonament activ poți pune bani deoparte în Wallet. Pentru fiecare leu depus primești doi lei bonus, din care cel mult o treime se poate folosi la produse.": "Aktív előfizetéssel pénzt tehetsz félre a Walletben. Minden befizetett lej után két lej bónuszt kapsz, amelynek legfeljebb egyharmada használható termékekre."
 }

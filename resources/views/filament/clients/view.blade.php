@@ -81,8 +81,8 @@
             </header>
             <dl class="cf-wallet-rows">
                 <div><dt>Sold principal<small>banii clientului</small></dt><dd>{{ $money($balances['principal']) }} <small>lei</small></dd></div>
-                <div><dt>Bonus servicii<small>acoperă până la 50% dintr-un serviciu</small></dt><dd>{{ $money($balances['service_bonus']) }} <small>lei</small></dd></div>
-                <div><dt>Bonus produse<small>acoperă până la 33% dintr-un produs</small></dt><dd>{{ $money($balances['product_bonus']) }} <small>lei</small></dd></div>
+                <div><dt>Bonus<small>dublul sumei depuse; acoperă până la 50% dintr-un serviciu</small></dt><dd>{{ $money($balances['bonus']) }} <small>lei</small></dd></div>
+                <div><dt>Din bonus, la produse<small>cel mult o treime din bonus; acoperă până la 33% dintr-un produs</small></dt><dd>{{ $money($balances['product_bonus']) }} <small>lei</small></dd></div>
             </dl>
             <p class="cf-power">Poate plăti acum: servicii de până la <strong>{{ $money($balances['service_buying_power']) }} lei</strong>, produse de până la <strong>{{ $money($balances['product_buying_power']) }} lei</strong>.</p>
             @if ($can['operate'])

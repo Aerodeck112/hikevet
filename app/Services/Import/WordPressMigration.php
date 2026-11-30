@@ -392,6 +392,9 @@ class WordPressMigration
         $core = (new WordPressCoreImporter($source))->run(false, null, $this->uploadsPath());
         $state = $this->state();
         $this->note($state, 'Conturi, animale, contracte, Wallet, consimțăminte: lotul #'.$core->id.' ('.$core->status.').');
+        $bonus = app(\App\Services\Wallet\BonusRuleUpgrade::class)->run();
+        $state = $this->state();
+        $this->note($state, 'Bonus Wallet adus la regula nouă (dublul sumei depuse) pentru '.$bonus['clients'].' clienți.');
         $sterilization = (new SterilizationImporter($source))->run(false, $this->uploadsPath());
         $state = $this->state();
         $this->note($state, 'Arhiva campaniei de sterilizare: lotul #'.$sterilization->id.' ('.$sterilization->status.').');

@@ -1,5 +1,21 @@
 # Jurnal de modificări
 
+## 0.7.1 – 30.11.2026
+
+### Wallet: bonusul este acum dublul sumei depuse
+- La o depunere de X lei clientul primește X lei sold principal și **2X lei bonus** (de exemplu, 300 lei depuși:
+  300 lei sold și 600 lei bonus). Înainte primea X lei bonus pentru servicii și X/2 pentru produse (750 în loc de 900).
+- Bonusul este unul singur. Din el, **cel mult o treime** se poate folosi la produse (200 lei din 600); restul merge
+  la servicii. O plată de produs scade bonusul și, în același timp, partea care mai poate merge la produse.
+- La plată rămâne regula de până acum: bonusul acoperă cel mult jumătate din prețul unui serviciu și o treime
+  din prețul unui produs; restul se ia din soldul principal. Excluderile (medicamente, deparazitare etc.) rămân.
+- **Depunerile făcute până acum (inclusiv cele mutate din WordPress) sunt recalculate automat la actualizare**:
+  fiecare client primește diferența de bonus, ca și cum ar fi depus după regula nouă, cu tot ce a folosit deja
+  scăzut. În istoricul Wallet apare un rând „Bonus recalculat după regula nouă”. Clienții nu primesc email.
+  Soldul principal (banii clientului) nu se schimbă. Recalcularea nu se aplică de două ori.
+- Textele sunt actualizate peste tot: simulatorul de pe pagina Abonamente, contul clientului, fișa clientului
+  din admin, ghidul pentru personal, asistentul Hiko, emailurile de alimentare și traducerile în engleză și maghiară.
+
 ## 0.7.0 – 28.11.2026
 
 ### Fișa clientului din admin: abonamente și Wallet, refăcute

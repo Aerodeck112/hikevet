@@ -8,7 +8,7 @@ clinicii. Factura se emite **manual**, ca până acum; platforma ține evidența
 
 | Plată | Reguli (aceleași ca la clinică) |
 |---|---|
-| Alimentare Wallet | doar cu abonament activ; între 10 și 20.000 lei; X lei principal + X lei bonus servicii + X/2 lei bonus produse |
+| Alimentare Wallet | doar cu abonament activ; între 10 și 20.000 lei; X lei principal + 2X lei bonus, din care cel mult o treime la produse |
 | Abonament | contract care așteaptă plata (în termenul ofertei), expirat sau activ în ultimele 7 zile; 1, 6 sau 12 luni, la prețul din contract; punctele se adaugă automat |
 
 După plată, contul se actualizează imediat. Clinica primește un email „plată online primită, de facturat”.

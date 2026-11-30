@@ -51,7 +51,7 @@
                 <div><span>1</span><strong>Antetul</strong><p>Nume, telefon (se poate apăsa), email, dacă are abonament activ.</p></div>
                 <div><span>2</span><strong>Atenționări</strong><p>Ce trebuie rezolvat: plată în așteptare, abonament care expiră, cerere de alimentare.</p></div>
                 <div><span>3</span><strong>Puncte de abonament</strong><p>Cifra mare = puncte disponibile. Bara arată cât a mai rămas din pachet.</p></div>
-                <div><span>4</span><strong>Wallet</strong><p>Sold principal, bonus servicii, bonus produse și cât poate plăti acum.</p></div>
+                <div><span>4</span><strong>Wallet</strong><p>Sold principal, bonus, cât din bonus mai poate merge la produse și cât poate plăti acum.</p></div>
                 <div><span>5</span><strong>Abonamente</strong><p>Un card pe animal: stare, câte zile mai are, butoanele potrivite.</p></div>
                 <div><span>6</span><strong>Activitate</strong><p>Servicii și plăți, registrul soldurilor, notițe, jurnal.</p></div>
             </div>
@@ -98,8 +98,8 @@
             <p>Merge doar dacă clientul are un <strong>abonament activ</strong>. Pentru fiecare leu depus, clientul primește:</p>
             <div class="gd-split">
                 <div><strong>100%</strong><span>sold principal</span></div>
-                <div><strong>+100%</strong><span>bonus servicii</span></div>
-                <div><strong>+50%</strong><span>bonus produse</span></div>
+                <div><strong>+200%</strong><span>bonus</span></div>
+                <div><strong>1/3</strong><span>din bonus, maximum la produse</span></div>
             </div>
             <ol class="gd-steps">
                 <li>Încasezi suma la clinică.</li>
@@ -107,8 +107,8 @@
                 <li>Apeși <strong>Alimentează</strong> din fereastră. Clientul primește un email cu noile solduri.</li>
             </ol>
             <div class="gd-example">
-                <p class="gd-example-title">Exemplu: clientul depune 200 lei</p>
-                <p>Sold principal <strong>200 lei</strong>, bonus servicii <strong>200 lei</strong>, bonus produse <strong>100 lei</strong>.</p>
+                <p class="gd-example-title">Exemplu: clientul depune 300 lei</p>
+                <p>Sold principal <strong>300 lei</strong> și bonus <strong>600 lei</strong>, din care cel mult <strong>200 lei</strong> se pot folosi la produse. Restul bonusului merge la servicii.</p>
             </div>
             <p class="gd-tip">Clientul poate cere alimentarea și din contul lui. Cererea apare sus, în galben. După ce încasezi, apeși <strong>Am încasat, alimentează</strong>: suma e deja completată.</p>
         </section>
@@ -119,11 +119,11 @@
             <div class="gd-two">
                 <div class="gd-example">
                     <p class="gd-example-title">Serviciu de 300 lei</p>
-                    <p>Bonusul acoperă cel mult jumătate: <strong>150 lei din bonus servicii</strong> + <strong>150 lei din sold principal</strong>.</p>
+                    <p>Bonusul acoperă cel mult jumătate: <strong>150 lei din bonus</strong> + <strong>150 lei din sold principal</strong>.</p>
                 </div>
                 <div class="gd-example">
                     <p class="gd-example-title">Produs de 90 lei</p>
-                    <p>Bonusul acoperă cel mult o treime: <strong>30 lei din bonus produse</strong> + <strong>60 lei din sold principal</strong>.</p>
+                    <p>Bonusul acoperă cel mult o treime: <strong>30 lei din bonus</strong> + <strong>60 lei din sold principal</strong>. Cei 30 de lei se scad și din partea de bonus care mai poate merge la produse.</p>
                 </div>
             </div>
             <p class="gd-warn">Bonusul nu se aplică la medicamente, deparazitare, analize la laborator extern, implanturi, CT, RMN, reactivi și material chirurgical. Platforma îl exclude singură după denumire. Pentru alte costuri externe bifezi <strong>Fără bonus</strong>.</p>
@@ -144,7 +144,7 @@
             <h2>Ajustare manuală de sold</h2>
             <p>Pentru situații speciale: un cadou, o corecție convenită cu clientul, puncte rămase dintr-un sistem vechi.</p>
             <ul class="gd-list">
-                <li>Alegi soldul (puncte, sold principal, bonus servicii sau bonus produse) și scrii <strong>+50</strong> sau <strong>−50</strong>.</li>
+                <li>Alegi soldul (puncte, sold principal, bonus sau limita bonusului la produse) și scrii <strong>+50</strong> sau <strong>−50</strong>.</li>
                 <li>Numele și prenumele angajatului sunt obligatorii, iar motivul la fel.</li>
                 <li>Clientul primește o notificare cu modificarea și cu numele celui care a făcut-o.</li>
                 <li>Soldul nu poate scădea sub zero.</li>

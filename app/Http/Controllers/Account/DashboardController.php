@@ -114,7 +114,8 @@ class DashboardController extends Controller
         $amount = round((float) $data['amount'], 2);
         $topup = WalletTopupRequest::create(['user_id' => $user->id, 'amount' => $amount]);
         $html = 'Clientul <strong>'.e($user->name).'</strong> a solicitat o depunere de <strong>'.WalletLedger::money($amount).' lei</strong>.<br>'
-            .'După confirmarea plății la clinică: principal '.WalletLedger::money($amount).' lei, bonus servicii '.WalletLedger::money($amount).' lei, bonus produse '.WalletLedger::money($amount / 2).' lei.';
+            .'După confirmarea plății la clinică: principal '.WalletLedger::money($amount).' lei și bonus '.WalletLedger::money(WalletLedger::bonusFor($amount)['bonus'])
+            .' lei, din care cel mult '.WalletLedger::money(WalletLedger::bonusFor($amount)['product_limit']).' lei la produse.';
         $notifier->client($user, 'Solicitare alimentare Wallet promoțional', $html, 'wallet_request', $topup->id);
         $notifier->send(Settings::emails('mail.clinic_recipients'), 'HikeVet - solicitare wallet la clinică', $html, 'wallet_request', 'wallet_request', $topup->id, $user->id);
 

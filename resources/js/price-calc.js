@@ -77,22 +77,23 @@ export function priceCalc(tiers) {
     };
 }
 
-// Simulator Wallet: aceleasi reguli ca la clinica (X principal + X bonus servicii + X/2 bonus produse;
-// bonusul acopera cel mult 1/2 dintr-un serviciu si 1/3 dintr-un produs).
+// Simulator Wallet: aceleasi reguli ca la clinica (X principal + 2X bonus, din care cel mult 2X/3 la produse;
+// la plata, bonusul acopera cel mult 1/2 dintr-un serviciu si 1/3 dintr-un produs).
 export function walletCalc() {
     return {
         amount: 300,
         service: 400,
         get principal() { return this.amount; },
-        get serviceBonus() { return this.amount; },
-        get productBonus() { return Math.round(this.amount / 2); },
-        get total() { return this.principal + this.serviceBonus + this.productBonus; },
+        get bonus() { return (this.amount || 0) * 2; },
+        get serviceBonus() { return this.bonus; },
+        get productBonus() { return Math.round(this.bonus / 3); },
+        get total() { return this.principal + this.bonus; },
         get serviceSplit() {
             const bonus = Math.min(this.serviceBonus, this.service / 2);
             return { bonus: Math.round(bonus), principal: Math.round(this.service - bonus) };
         },
         bar(value) {
-            return Math.max(4, Math.round((value / (this.amount * 2.5 || 1)) * 100));
+            return Math.max(4, Math.round((value / (this.amount * 2 || 1)) * 100));
         },
         money(value) {
             return Math.round(value).toLocaleString(intl());

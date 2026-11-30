@@ -126,7 +126,7 @@
                 <a href="#wallet" @click.prevent="go('wallet')" class="acc-tile acc-tile--wallet">
                     <span class="acc-tile-label">{{ __('Wallet') }}</span>
                     <strong class="acc-tile-big">{{ $money($balances['principal']) }} <small>{{ __('lei') }}</small></strong>
-                    <span class="acc-tile-foot">{{ __('+ :service lei bonus servicii, :product lei bonus produse', ['service' => $money($balances['service_bonus']), 'product' => $money($balances['product_bonus'])]) }}</span>
+                    <span class="acc-tile-foot">{{ __('+ :bonus lei bonus, din care până la :product lei la produse', ['bonus' => $money($balances['bonus']), 'product' => $money($balances['product_bonus'])]) }}</span>
                 </a>
                 <a href="#abonamente" @click.prevent="go('abonamente')" class="acc-tile acc-tile--subs">
                     <span class="acc-tile-label">{{ __('Abonamente active') }}</span>
@@ -277,13 +277,13 @@
             <div class="acc-wallet">
                 <div class="acc-balances">
                     <div class="acc-bal acc-bal--main"><span>{{ __('Sold principal') }}</span><strong>{{ $money($balances['principal']) }} <small>{{ __('lei') }}</small></strong><small>{{ __('banii tăi, depuși la clinică') }}</small></div>
-                    <div class="acc-bal acc-bal--service"><span>{{ __('Bonus servicii') }}</span><strong>{{ $money($balances['service_bonus']) }} <small>{{ __('lei') }}</small></strong><small>{{ __('acoperă până la jumătate dintr-un serviciu') }}</small></div>
-                    <div class="acc-bal acc-bal--product"><span>{{ __('Bonus produse') }}</span><strong>{{ $money($balances['product_bonus']) }} <small>{{ __('lei') }}</small></strong><small>{{ __('acoperă până la o treime dintr-un produs') }}</small></div>
+                    <div class="acc-bal acc-bal--service"><span>{{ __('Bonus') }}</span><strong>{{ $money($balances['bonus']) }} <small>{{ __('lei') }}</small></strong><small>{{ __('acoperă până la jumătate dintr-un serviciu') }}</small></div>
+                    <div class="acc-bal acc-bal--product"><span>{{ __('Din bonus, la produse') }}</span><strong>{{ $money($balances['product_bonus']) }} <small>{{ __('lei') }}</small></strong><small>{{ __('acoperă până la o treime dintr-un produs') }}</small></div>
                     <p class="acc-power">{{ __('Cu ce ai acum poți plăti servicii de până la :service lei sau produse de până la :product lei.', ['service' => $money($balances['service_buying_power']), 'product' => $money($balances['product_buying_power'])]) }}</p>
                     <details class="acc-how">
                         <summary>{{ __('Cum funcționează?') }}</summary>
-                        <p>{{ __('Pentru fiecare leu depus primești încă un leu bonus pentru servicii și jumătate de leu bonus pentru produse. La plată, bonusul acoperă cel mult jumătate din prețul unui serviciu sau o treime din prețul unui produs; restul se ia din soldul principal.') }}</p>
-                        <p>{{ __('Exemplu: depui 200 lei și ai 200 lei sold, 200 lei bonus servicii și 100 lei bonus produse. Un serviciu de 300 lei se plătește cu 150 lei bonus + 150 lei din sold.') }}</p>
+                        <p>{{ __('Pentru fiecare leu depus primești doi lei bonus. Din bonus, cel mult o treime se poate folosi la produse. La plată, bonusul acoperă cel mult jumătate din prețul unui serviciu sau o treime din prețul unui produs; restul se ia din soldul principal.') }}</p>
+                        <p>{{ __('Exemplu: depui 300 lei și ai 300 lei sold și 600 lei bonus, din care cel mult 200 lei la produse. Un serviciu de 300 lei se plătește cu 150 lei bonus + 150 lei din sold.') }}</p>
                     </details>
                 </div>
 
@@ -300,8 +300,8 @@
                             <div class="field" style="margin-top:.75rem"><label for="w-amount">{{ __('Altă sumă (lei)') }}</label><input id="w-amount" type="number" min="{{ $cardPayments ? \App\Services\Payments\StripeCheckout::WALLET_MIN : 1 }}" max="{{ \App\Services\Payments\StripeCheckout::WALLET_MAX }}" step="1" inputmode="numeric" x-model.number="amount">@error('amount')<span class="error">{{ $message }}</span>@enderror</div>
                             <dl class="topup-preview" aria-live="polite">
                                 <div class="tp-principal"><dt>{{ __('Sold principal') }}</dt><dd x-text="money(principal || 0) + ' ' + @js(__('lei'))"></dd></div>
-                                <div class="tp-service"><dt>{{ __('Bonus servicii') }}</dt><dd x-text="'+' + money(serviceBonus || 0) + ' ' + @js(__('lei'))"></dd></div>
-                                <div class="tp-product"><dt>{{ __('Bonus produse') }}</dt><dd x-text="'+' + money(productBonus || 0) + ' ' + @js(__('lei'))"></dd></div>
+                                <div class="tp-service"><dt>{{ __('Bonus') }}</dt><dd x-text="'+' + money(bonus || 0) + ' ' + @js(__('lei'))"></dd></div>
+                                <div class="tp-product"><dt>{{ __('din care la produse, maximum') }}</dt><dd x-text="money(productBonus || 0) + ' ' + @js(__('lei'))"></dd></div>
                             </dl>
                             @if ($cardPayments)
                                 <form method="post" action="{{ route('account.pay.wallet') }}">

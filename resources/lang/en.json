@@ -829,5 +829,16 @@
     "Toate": "All",
     "Puncte": "Points",
     "Emailul de cont: :email. Pentru a-l schimba, scrie-ne.": "Account email: :email. To change it, write to us.",
-    "Schimbă parola": "Change password"
+    "Schimbă parola": "Change password",
+    "Bonus (dublul sumei)": "Bonus (double the amount)",
+    "Din bonus, maximum la produse": "Of the bonus, maximum for products",
+    "Primești bonus dublul sumei depuse. Din bonus, cel mult o treime se poate folosi la produse.": "You get a bonus of double the amount you deposit. At most a third of the bonus can be used for products.",
+    "La plată, bonusul acoperă cel mult jumătate din prețul unui serviciu sau o treime din prețul unui produs; restul se plătește din soldul principal.": "When you pay, the bonus covers at most half the price of a service or a third of the price of a product; the rest is paid from your main balance.",
+    "+ :bonus lei bonus, din care până la :product lei la produse": "+ :bonus lei bonus, of which up to :product lei for products",
+    "Bonus": "Bonus",
+    "Din bonus, la produse": "Of the bonus, for products",
+    "Pentru fiecare leu depus primești doi lei bonus. Din bonus, cel mult o treime se poate folosi la produse. La plată, bonusul acoperă cel mult jumătate din prețul unui serviciu sau o treime din prețul unui produs; restul se ia din soldul principal.": "For every leu you deposit, you get two lei as a bonus. At most a third of the bonus can be used for products. When you pay, the bonus covers at most half the price of a service or a third of the price of a product; the rest comes from your main balance.",
+    "Exemplu: depui 300 lei și ai 300 lei sold și 600 lei bonus, din care cel mult 200 lei la produse. Un serviciu de 300 lei se plătește cu 150 lei bonus + 150 lei din sold.": "Example: you deposit 300 lei and get a 300 lei balance and a 600 lei bonus, of which at most 200 lei for products. A 300 lei service is paid with 150 lei of bonus + 150 lei from the balance.",
+    "din care la produse, maximum": "of which for products, maximum",
+    "Cu abonament activ poți pune bani deoparte în Wallet. Pentru fiecare leu depus primești doi lei bonus, din care cel mult o treime se poate folosi la produse.": "With an active subscription you can put money aside in your Wallet. For every leu you deposit, you get two lei as a bonus, of which at most a third can be used for products."
 }

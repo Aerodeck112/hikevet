@@ -129,7 +129,7 @@ class ViewClient extends ViewRecord
                     ->visible(fn () => $this->can(Permission::WALLET_OPERATE))
                     ->fillForm(fn (array $arguments) => ($r = isset($arguments['request']) ? WalletTopupRequest::query()->where('user_id', $this->record->id)->find($arguments['request']) : null)
                         ? ['request_id' => $r->id, 'amount' => (float) $r->amount] : [])
-                    ->modalDescription('La X lei depuși: X lei principal, X lei bonus servicii, X/2 lei bonus produse. Doar cu abonament activ.')
+                    ->modalDescription('La X lei depuși: X lei principal și 2X lei bonus, din care cel mult o treime la produse. Doar cu abonament activ.')
                     ->schema([
                         TextInput::make('amount')->label('Suma depusă la clinică (lei)')->numeric()->minValue(1)->required(),
                         Select::make('request_id')->label('Solicitare a clientului (opțional)')
