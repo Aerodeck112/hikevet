@@ -48,6 +48,7 @@ class ClinicSettings extends Page implements HasForms
         'address' => 'clinic.address', 'city' => 'clinic.city', 'maps_query' => 'clinic.maps_query', 'review_url' => 'clinic.review_url',
         'instagram' => 'clinic.instagram', 'facebook' => 'clinic.facebook', 'tiktok' => 'clinic.tiktok', 'hours' => 'clinic.hours',
         'booking_mode' => 'booking.mode', 'digitail_url' => 'booking.digitail_url',
+        'mail_from' => 'mail.from_address', 'mail_from_name' => 'mail.from_name', 'mail_reply_to' => 'mail.reply_to',
         'clinic_recipients' => 'mail.clinic_recipients', 'booking_notify' => 'booking.notify_emails', 'sterilization_recipients' => 'mail.sterilization_recipients',
         'expiry_notice_days' => 'subscriptions.expiry_notice_days', 'code_ttl_hours' => 'consent.code_ttl_hours', 'max_attempts' => 'consent.max_attempts',
         'campaign_active' => 'campaign.active', 'campaign_doctors' => 'campaign.doctori', 'campaign_assistants' => 'campaign.asistenti', 'campaign_copy' => 'campaign.copy_addresses',
@@ -97,6 +98,16 @@ class ClinicSettings extends Page implements HasForms
                     TextInput::make('digitail_url')->label('Adresa Digitail')->url()->required(),
                     TagsInput::make('booking_notify')->label('Cererile de programare ajung mereu și la')->placeholder('adresa@exemplu.ro')->nestedRecursiveRules(['email'])
                         ->helperText('Pe lângă „Emailuri clinică”. Implicit contact@hikevet.com.')->columnSpanFull(),
+                ]),
+            Section::make('Emailuri trimise de site')->columns(2)
+                ->description('Site-ul trimite emailurile de pe serverul lui ('.\App\Support\MailSender::siteDomain().'). Expeditorul trebuie să fie o adresă de pe acest domeniu; altfel serverele de email (de exemplu Titan, la contact@hikevet.com) le resping pentru SPF. Răspunsurile clienților merg la adresa de mai jos.')
+                ->schema([
+                    Placeholder::make('mail_warning')->label('')->columnSpanFull()->visible(fn () => \App\Support\MailSender::warning() !== null)
+                        ->content(fn () => '⚠ '.\App\Support\MailSender::warning()),
+                    TextInput::make('mail_from')->label('Expeditor (adresa de pe care pleacă emailurile)')->email()->placeholder(fn () => \App\Support\MailSender::suggested())
+                        ->helperText(fn () => 'Gol = adresa din fișierul .env ('.env('MAIL_FROM_ADDRESS', '–').'). Recomandat: '.\App\Support\MailSender::suggested().'.'),
+                    TextInput::make('mail_from_name')->label('Numele expeditorului')->maxLength(60)->required(),
+                    TextInput::make('mail_reply_to')->label('Răspunsurile clienților merg la')->email()->required(),
                 ]),
             Section::make('Notificări')->columns(2)->schema([
                 TagsInput::make('clinic_recipients')->label('Emailuri clinică (contracte, programări, mesaje)')->placeholder('adresa@exemplu.ro')->nestedRecursiveRules(['email']),
@@ -173,6 +184,31 @@ class ClinicSettings extends Page implements HasForms
             Audit::log('settings.updated', null, 'Setări modificate: '.implode(', ', $changed));
         }
         Notification::make()->title('Setările au fost salvate')->success()->send();
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('testMail')->label('Trimite un email de test')->icon('heroicon-o-envelope')->color('gray')
+                ->modalHeading('Email de test')->modalSubmitActionLabel('Trimite')
+                ->modalDescription('Salvează întâi setările. Emailul pleacă imediat, cu expeditorul setat acum.')
+                ->schema([TextInput::make('to')->label('Trimite la')->email()->required()->default(fn () => Settings::get('mail.reply_to') ?: auth()->user()->email)])
+                ->action(function (array $data) {
+                    $from = (string) config('mail.from.address');
+                    try {
+                        \Illuminate\Support\Facades\Mail::raw("Acesta este un email de test de la site-ul HiKeVet.\n\nExpeditor: {$from}\nRăspunsurile merg la: "
+                            .(config('mail.reply_to.address') ?: $from)."\n\nDacă l-ai primit, emailurile site-ului ajung corect.", function ($m) use ($data) {
+                                $m->to($data['to'])->subject('HiKeVet – email de test');
+                            });
+                    } catch (\Throwable $e) {
+                        Notification::make()->title('Emailul nu a putut fi trimis')->body(\Illuminate\Support\Str::limit($e->getMessage(), 300))->danger()->persistent()->send();
+
+                        return;
+                    }
+                    Notification::make()->title('Email trimis către '.$data['to'])->body('Expeditor: '.$from.'. Dacă nu ajunge în câteva minute, verifică și Spam; un mesaj „Mail delivery failed” înseamnă că serverul destinatar l-a refuzat.')
+                        ->success()->persistent()->send();
+                }),
+        ];
     }
 
     protected function getFormActions(): array

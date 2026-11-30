@@ -86,6 +86,9 @@ class AppServiceProvider extends ServiceProvider
             $view->with('clinic', $clinic);
         });
 
+        // Expeditorul emailurilor poate fi schimbat din admin (vezi MailSender).
+        \App\Support\MailSender::apply();
+
         // Pe tableta de receptie, paginile de semnare au mod „kiosk”: fara legaturi spre site, cu revenire la pauza.
         View::composer(['layouts.bare', 'tablet.*'], function ($view) {
             $view->with('kiosk', app(\App\Services\Tablet\TabletHub::class)->device(request()) !== null);

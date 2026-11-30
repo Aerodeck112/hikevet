@@ -30,6 +30,10 @@ class Settings
         'booking.digitail_url' => 'https://vet.digitail.io/clinics/clinica-veterinara-hikevet',
         'booking.mode' => 'internal',
         'mail.clinic_recipients' => ['contact@hikevet.com'],
+        // Expeditorul emailurilor site-ului (gol = cel din .env) si adresa la care raspund clientii.
+        'mail.from_address' => '',
+        'mail.from_name' => 'HiKeVet',
+        'mail.reply_to' => 'contact@hikevet.com',
         // Cererile de programare ajung mereu si aici, pe langa emailurile clinicii (cerinta clinicii, 21.11.2026).
         'booking.notify_emails' => ['contact@hikevet.com'],
         'mail.sterilization_recipients' => ['site@hikevet.com'],

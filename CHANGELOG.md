@@ -1,5 +1,16 @@
 # Jurnal de modificări
 
+## 0.8.1 – 01.12.2026
+
+### Emailurile site-ului ajung din nou la contact@hikevet.com
+- Problema: site-ul trimitea de pe serverul hikevet.ro cu expeditorul contact@hikevet.com. Titan (unde e găzduit
+  hikevet.com) le respingea: „550 5.7.1 … sender domain does not pass spf requirements”. Notificările site-ului
+  (mesaje din formular, cereri de programare, cereri Wallet) nu ajungeau în contact@hikevet.com.
+- Acum emailurile pleacă de pe o adresă a domeniului site-ului (de exemplu site@hikevet.ro), autorizată deja în SPF,
+  iar răspunsurile clienților merg la contact@hikevet.com (Reply-To). La actualizare, expeditorul se schimbă singur.
+- **Setări clinică → Emailuri trimise de site**: expeditor, nume, adresa pentru răspunsuri și avertisment dacă
+  expeditorul nu e pe domeniul site-ului. Butonul **Trimite un email de test** verifică imediat.
+
 ## 0.8.0 – 01.12.2026
 
 ### Tableta de recepție (Surface Go 4)
