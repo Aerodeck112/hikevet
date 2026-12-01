@@ -6,21 +6,18 @@
         <input class="range" id="ws-amount" type="range" min="50" max="2000" step="50" x-model.number="amount">
     </div>
 
-    <div class="jars" aria-live="polite">
+    {{-- Doua borcane: banii clientului (albastru, cu partea care poate merge la produse in galben, inauntru) si bonusul (roz). --}}
+    <div class="jars jars--two" aria-live="polite">
         <div class="jar jar--principal">
-            <div class="jar-glass"><span class="jar-fill" :style="'--h:' + bar(principal) + '%'"></span></div>
+            <div class="jar-glass"><span class="jar-fill" :style="'--h:' + bar(principal) + '%'"><span class="jar-part" style="height:33.34%"></span></span></div>
             <strong x-text="@js(__(':amount lei')).replace(':amount', money(principal))"></strong>
-            <span>{{ __('Sold principal') }}</span>
+            <span>{{ __('Sold principal (banii tăi)') }}</span>
+            <span class="jar-sub"><i aria-hidden="true"></i><span x-text="@js(__('din care cel mult :amount lei la produse')).replace(':amount', money(productBonus))"></span></span>
         </div>
         <div class="jar jar--service">
             <div class="jar-glass"><span class="jar-fill" :style="'--h:' + bar(serviceBonus) + '%'"></span></div>
             <strong x-text="@js(__(':amount lei')).replace(':amount', money(serviceBonus))"></strong>
             <span>{{ __('Bonus pentru servicii') }}</span>
-        </div>
-        <div class="jar jar--product">
-            <div class="jar-glass"><span class="jar-fill" :style="'--h:' + bar(productBonus) + '%'"></span></div>
-            <strong x-text="@js(__(':amount lei')).replace(':amount', money(productBonus))"></strong>
-            <span>{{ __('Din sold, maximum la produse') }}</span>
         </div>
     </div>
     <p class="walletsim-total">{!! __('În Wallet ai în total :total pentru :amount lei depuși.', ['total' => '<strong x-text="'.e(\Illuminate\Support\Js::from(__(':amount lei'))).'.replace(\':amount\', money(total))"></strong>', 'amount' => '<span x-text="money(amount)"></span>']) !!}</p>

@@ -24,7 +24,7 @@
     "src": "node_modules/@fontsource-variable/jost/files/jost-latin-wght-normal.woff2"
   },
   "resources/css/admin.css": {
-    "file": "assets/admin-BgjaIO8Q.css",
+    "file": "assets/admin-5h0Vv194.css",
     "name": "admin",
     "names": [
       "admin.css"
@@ -33,7 +33,7 @@
     "isEntry": true
   },
   "resources/css/site.css": {
-    "file": "assets/site-BLDzpuxp.css",
+    "file": "assets/site-BnNB3YdU.css",
     "name": "site",
     "names": [
       "site.css"

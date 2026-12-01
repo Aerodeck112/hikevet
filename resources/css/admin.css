@@ -279,6 +279,9 @@
 .dark .cf-wallet-rows div { background: rgb(39 39 42); }
 .cf-wallet-rows div:first-child { background: var(--cf-ink); color: #fff; }
 .cf-wallet-rows dt { font-weight: 700; font-size: .92rem; display: grid; }
+.cf-wallet-rows div.cf-wallet-sub { margin-left: 1.4rem; background: #fff3c4; color: #3d2c00; padding: .5rem .9rem; }
+.cf-wallet-rows div.cf-wallet-sub dt { font-weight: 600; }
+.dark .cf-wallet-rows div.cf-wallet-sub { background: rgba(255, 194, 31, .18); color: #ffe9a8; }
 .cf-wallet-rows dt small { font-weight: 500; font-size: .74rem; opacity: .7; }
 .cf-wallet-rows dd { font-size: 1.45rem; font-weight: 800; white-space: nowrap; }
 .cf-wallet-rows dd small { font-size: .8rem; font-weight: 600; }

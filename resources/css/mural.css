@@ -228,6 +228,11 @@
 .jar--principal .jar-fill { background-color: var(--cobalt); }
 .jar--service .jar-fill { background-color: var(--magenta); }
 .jar--product .jar-fill { background-color: var(--sun); }
+.jars--two { grid-template-columns: repeat(2, 1fr); }
+/* Partea din banii clientului care poate merge la produse: galben, in interiorul borcanului albastru. */
+.jar-part { position: absolute; left: 0; right: 0; bottom: 0; background: repeating-linear-gradient(135deg, var(--sun) 0 10px, #ffd65c 10px 20px); border-top: 3px dashed var(--ink); }
+.jar-sub { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; font-size: .82rem !important; font-weight: 600; }
+.jar-sub i { width: .8rem; height: .8rem; border-radius: 3px; background: var(--sun); border: 2px solid var(--ink); flex: none; }
 .jar strong { font: 800 1.3rem/1.1 var(--display); color: var(--ink); font-variant-numeric: tabular-nums; }
 .jar span { font-size: 0.88rem; line-height: 1.2; }
 .walletsim-total { margin: 0.75rem 0 1.25rem; color: var(--ink); font-size: 1.05rem; }
@@ -251,6 +256,7 @@
 .tp-principal { background: var(--cobalt); }
 .tp-service { background: var(--magenta); }
 .tp-product { background: var(--sun); color: var(--ink) !important; }
+.topup-preview .tp-sub { margin-left: 1.2rem; padding-top: 0.4rem; padding-bottom: 0.4rem; font-size: 0.9rem; }
 .term { display: block; height: 0.7rem; margin: 0.6rem 0 0.3rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--wall); overflow: hidden; }
 .term span { display: block; height: 100%; width: var(--done); background: var(--teal); }
 .acct-stats div { border: 2px solid var(--ink); background: #fff; }
@@ -760,6 +766,9 @@ body:has(.ai-launch) .footer-bottom { padding-bottom: 4.5rem; }
 .acc-bal--main strong { color: var(--sun); }
 .acc-bal--service { background: #e7ecff; }
 .acc-bal--product { background: #ffe1ef; }
+.acc-bal-part { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: .55rem 0 0; padding: .45rem .7rem; border-radius: 12px; background: var(--sun); color: var(--ink); font-weight: 700; font-size: .9rem; }
+.acc-bal-part i { width: .7rem; height: .7rem; border-radius: 3px; background: var(--ink); flex: none; }
+.acc-bal-part small { font-weight: 500; }
 .acc-power { font-size: .95rem; margin: .25rem 0 0; }
 .acc-how { border: 2px dashed var(--line); border-radius: 18px; padding: .75rem 1rem; }
 .acc-how summary { font-weight: 700; cursor: pointer; color: var(--turq-deep); }

@@ -1,5 +1,13 @@
 # Jurnal de modificări
 
+## 0.8.2 – 01.12.2026
+
+### Wallet: partea pentru produse se vede în interiorul banilor clientului
+- Simulatorul de pe pagina Abonamente are două borcane: banii clientului (albastru), cu partea care poate merge la
+  produse marcată cu galben în interior, și bonusul pentru servicii (roz). Totalul rămâne clar: 300 + 300 = 600.
+- La fel în contul clientului (rândul galben „din care la produse” stă în cardul soldului principal) și în fișa
+  clientului din admin („din care la produse”, sub soldul principal). Regulile nu se schimbă.
+
 ## 0.8.1 – 01.12.2026
 
 ### Emailurile site-ului ajung din nou la contact@hikevet.com
