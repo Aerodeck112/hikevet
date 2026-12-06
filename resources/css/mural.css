@@ -54,7 +54,7 @@
 .deco-arrow { width: 70px; height: 70px; bottom: 30%; left: 47%; border-top: 14px solid var(--teal); border-right: 14px solid var(--teal); transform: rotate(45deg); }
 
 @media (max-width: 920px) {
-  .wall-grid { grid-template-columns: 1fr; }
+  .wall-grid { grid-template-columns: minmax(0, 1fr); }
   .bubble { --dog: 104px; padding: 3.4rem 1.9rem calc(var(--dog) * 0.7 + 1.5rem) 2.2rem; }
   .bubble h1 { font-size: clamp(2.6rem, 11vw, 3.6rem); }
   .bubble-actions { padding-right: 0; }
@@ -63,6 +63,11 @@
   .posters { height: clamp(300px, 70vw, 460px); margin-top: 1rem; }
   .deco-tri-m { right: 6%; top: 4%; }
   .deco-arrow { display: none; }
+}
+/* Pe telefoanele mici titlul coboara unde balonul e mai lat, ca sa nu atinga marginea rotunjita */
+@media (max-width: 380px) {
+  .bubble { padding-top: 4.6rem; padding-left: 2.5rem; }
+  .bubble h1 { font-size: clamp(2.4rem, 12vw, 2.9rem); }
 }
 
 /* ---------- Banda pictata intre sectiuni ---------- */
@@ -98,7 +103,7 @@
 .tour.is-static .tour-pin { min-height: 0; }
 .tour.is-static .tour-viewport { overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
 .tour.is-static .room { scroll-snap-align: center; width: min(82vw, 520px); }
-@media (max-width: 720px) { .tour-head { grid-template-columns: 1fr; } .tour-count { display: none; } }
+@media (max-width: 720px) { .tour-head { grid-template-columns: minmax(0, 1fr); } .tour-count { display: none; } }
 
 /* ---------- Galerie inaugurare ---------- */
 .opening { display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: clamp(80px, 9vw, 120px); gap: clamp(0.5rem, 1.2vw, 1rem); }
@@ -205,7 +210,7 @@
 .pc-note { font-size: 0.82rem; line-height: 1.3; }
 .pc-note b { color: var(--magenta); }
 .pc-period--best { border-color: var(--ink); background: #eef2ff; }
-@media (max-width: 560px) { .petcalc-periods { grid-template-columns: 1fr; } .petcalc-ruler li { font-size: 0.68rem; } }
+@media (max-width: 560px) { .petcalc-periods { grid-template-columns: minmax(0, 1fr); } .petcalc-ruler li { font-size: 0.68rem; } }
 @media (prefers-reduced-motion: no-preference) {
   .petcalc-pet.hop-0 { animation: hopA 0.5s cubic-bezier(0.3, 1.4, 0.5, 1); }
   .petcalc-pet.hop-1 { animation: hopB 0.5s cubic-bezier(0.3, 1.4, 0.5, 1); }
@@ -352,8 +357,13 @@
 @media (max-width: 640px) {
   .page-panel { grid-template-columns: minmax(0, 1fr); background-position: right 1rem top 1rem; background-size: 120px auto; }
   .page-panel .page-head-text { padding-bottom: 0.5rem; }
-  .head-buddy { --buddy-w: 96px; justify-self: end; margin-top: 0.75rem; margin-right: 0.25rem; }
-  .head-buddy .buddy-say { font-size: 0.88rem; max-width: 13rem; }
+  .head-buddy { --buddy-w: 96px; justify-self: end; margin-top: 2.25rem; margin-right: 0.25rem; }
+  /* Pe telefon balonul sta in stanga personajului, la inaltimea lui, nu peste textul din antet */
+  .head-buddy .buddy-say { font-size: 0.88rem; bottom: 22%; right: calc(100% + 0.35rem); max-width: min(13rem, calc(100vw - var(--buddy-w) - 7rem)); }
+}
+@media (max-width: 360px) {
+  .head-buddy { --buddy-w: 80px; }
+  .head-buddy .buddy-say { font-size: 0.82rem; padding-inline: 0.7rem; }
 }
 
 /* Pisica adormita pe marginea de sus a footerului */
@@ -378,7 +388,7 @@
 .oops .buddy { --buddy-w: min(100%, 340px); justify-self: center; }
 .oops .buddy-say { font-size: 1.05rem; }
 .oops-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
-@media (max-width: 760px) { .oops .wrap { grid-template-columns: 1fr; } .oops .buddy { --buddy-w: 180px; grid-row: 1; margin-top: 4.5rem; } }
+@media (max-width: 760px) { .oops .wrap { grid-template-columns: minmax(0, 1fr); } .oops .buddy { --buddy-w: 180px; grid-row: 1; margin-top: 4.5rem; } }
 
 /* Numele personajului, ca o eticheta lipita pe colțul balonului */
 .buddy-say { padding-top: 0.75rem; }
@@ -684,7 +694,7 @@ body:has(.ai-launch) .footer-bottom { padding-bottom: 4.5rem; }
 .acc-allgood { display: flex; align-items: center; gap: .6rem; padding: .9rem 1.2rem; border-radius: 18px; background: var(--wall); color: var(--turq-deep); font-weight: 600; margin-bottom: 2rem; }
 
 .acc-tiles { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 1rem; }
-@media (max-width: 900px) { .acc-tiles { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .acc-tiles { grid-template-columns: minmax(0, 1fr); } }
 .acc-tile { display: grid; gap: .35rem; align-content: start; padding: 1.3rem 1.4rem; border: 2px solid var(--ink); border-radius: 26px; text-decoration: none; color: var(--ink); background: #fff; box-shadow: var(--shadow-hard); transition: transform .15s, box-shadow .15s; }
 .acc-tile:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
 .acc-tile-label { font-weight: 600; font-size: var(--step--1); }
@@ -755,7 +765,7 @@ body:has(.ai-launch) .footer-bottom { padding-bottom: 4.5rem; }
 .acc-period strong { font-size: .92rem; }
 
 .acc-wallet { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr); gap: 1.25rem; align-items: start; }
-@media (max-width: 900px) { .acc-wallet { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .acc-wallet { grid-template-columns: minmax(0, 1fr); } }
 .acc-balances { display: grid; gap: .6rem; }
 .acc-bal { display: grid; gap: .1rem; padding: 1rem 1.2rem; border: 2px solid var(--ink); border-radius: 22px; }
 .acc-bal span { font-weight: 600; font-size: .92rem; }
@@ -780,7 +790,7 @@ body:has(.ai-launch) .footer-bottom { padding-bottom: 4.5rem; }
 .acc-filter button[aria-pressed='true'] { background: var(--ink); color: #fff; }
 
 .acc-profile { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
-@media (max-width: 900px) { .acc-profile { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .acc-profile { grid-template-columns: minmax(0, 1fr); } }
 .acc-notif { border-bottom: 1px solid var(--line); padding: .7rem 0; }
 .acc-notif summary { display: grid; cursor: pointer; color: var(--ink); }
 .acc-notif summary small { font-size: .8rem; color: var(--body); }

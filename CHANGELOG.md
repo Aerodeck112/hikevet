@@ -1,5 +1,18 @@
 # Jurnal de modificări
 
+## 0.8.3 – 06.12.2026
+
+### Site-ul arată corect pe telefon
+- Unele pagini erau mai late decât ecranul și se puteau trage în lateral. Cauzele: titluri lungi în maghiară
+  (ex. „Progeszteronvizsgálat”), tabelul de pe pagina Abonamente și adresa de email din subsol pe telefoanele
+  mici (320 px). Titlurile se despart acum în silabe, iar tabelele și coloanele se strâng pe lățimea ecranului.
+- Pe telefon, balonul de dialog al lui Hiko/Raza din antetul paginilor acoperea textul. Acum stă lângă personaj
+  și rămâne în interiorul panoului verde.
+- Pe telefoanele mici, titlul de pe prima pagină nu mai atinge marginea rotunjită a balonului albastru, iar
+  butoanele cu text lung trec curat pe două rânduri, centrate.
+- Verificat pe toate cele 124 de pagini (RO, EN, HU) la 320, 360, 390 și 414 px: nicio pagină nu mai iese
+  din ecran.
+
 ## 0.8.2 – 01.12.2026
 
 ### Wallet: partea pentru produse se vede în interiorul banilor clientului

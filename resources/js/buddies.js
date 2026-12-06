@@ -10,9 +10,14 @@ function place(buddy, bubble) {
     const box = buddy.getBoundingClientRect();
     const toRight = buddy.hasAttribute('data-say-right') || box.left + box.width / 2 < window.innerWidth / 2;
     buddy.classList.toggle('buddy--left', toRight);
-    const room = toRight ? window.innerWidth - (box.left + box.width * 0.62) : box.left + box.width * 0.38;
+    // Pe telefon, in antet, balonul sta langa personaj (nu deasupra lui) si nu trebuie sa iasa din panou.
+    const beside = !toRight && parseFloat(getComputedStyle(bubble).right) >= box.width;
+    const anchor = toRight ? box.left + box.width * 0.62 : beside ? box.left : box.left + box.width * 0.38;
+    const panel = buddy.closest('.page-panel')?.getBoundingClientRect();
+    let room = toRight ? window.innerWidth - anchor : anchor;
+    if (panel) room = toRight ? Math.min(room, panel.right - anchor - 12) : Math.min(room, anchor - panel.left - 12);
     bubble.style.width = '';
-    bubble.style.maxWidth = Math.max(140, Math.min(260, room - 14)) + 'px';
+    bubble.style.maxWidth = Math.max(beside ? 104 : 140, Math.min(260, room - 14)) + 'px';
     const scale = bubble.getBoundingClientRect().width / (bubble.offsetWidth || 1) || 1;
     const range = document.createRange();
     range.selectNodeContents(bubble.querySelector('.buddy-line') || bubble);
