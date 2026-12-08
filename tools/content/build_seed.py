@@ -41,12 +41,12 @@ ICONS = {'analize-de-laborator': 'flask', 'radiografie': 'scan', 'ecografie': 'w
     'chirurgie-tesuturi-moi': 'scalpel', 'servicii-ortopedie': 'bone', 'dermatologie': 'drop', 'nutritie': 'bowl',
     'oftamologie': 'eye', 'neurologie': 'brain', 'detartraj': 'tooth', 'vaccinare': 'syringe', 'deparazitare-interna': 'shield',
     'deparazitare-externa': 'shield', 'microcipare': 'chip', 'testarea-progesteronului': 'flask', 'pasaport-calatorie': 'passport',
-    'citologie-vaginala': 'microscope', 'inseminare-artificiala': 'heart', 'serviciu-de-ambulanta': 'ambulance'}
+    'citologie-vaginala': 'microscope', 'inseminare-artificiala': 'heart', 'transport-veterinar': 'car'}
 CATEGORIES = [('diagnostic', 'Diagnostic și imagistică', ['analize-de-laborator', 'radiografie', 'ecografie', 'citologie-vaginala', 'testarea-progesteronului']),
     ('medicina', 'Medicină și specialități', ['medicina-interna', 'dermatologie', 'oftamologie', 'neurologie', 'nutritie', 'terapie-intensiva']),
     ('chirurgie', 'Chirurgie și anestezie', ['chirurgie-tesuturi-moi', 'servicii-ortopedie', 'anestezie-inhalatorie-si-analgezie', 'detartraj']),
     ('preventie', 'Prevenție și documente', ['vaccinare', 'deparazitare-interna', 'deparazitare-externa', 'microcipare', 'pasaport-calatorie', 'inseminare-artificiala']),
-    ('acasa', 'La domiciliu și urgențe', ['consultatii-la-domiciliu', 'serviciu-de-ambulanta'])]
+    ('acasa', 'La domiciliu și urgențe', ['consultatii-la-domiciliu', 'transport-veterinar'])]
 order = [b['href'].strip('/') for b in blocks('servicii') if b['type'] == 'button' and b.get('href', '').startswith('/')]
 order = list(dict.fromkeys(order))
 for slug in content:

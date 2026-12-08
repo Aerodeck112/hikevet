@@ -350,7 +350,6 @@
     "Hiko doarme liniștit sub anestezie, cu masca pe bot": "Hiko sleeps peacefully under anaesthesia, with a mask on his muzzle",
     "Hiko la terapie intensivă, cu perfuzie și monitor": "Hiko in intensive care, with a drip and a monitor",
     "Hiko scrie…": "Hiko is typing…",
-    "Hiko în ambulanța veterinară, cu girofarul pornit": "Hiko in the veterinary ambulance, with the siren light on",
     "Hiko, asistentul HiKeVet": "Hiko, the HiKeVet assistant",
     "Hiko, câinele HiKeVet": "Hiko, the HiKeVet dog",
     "Hiko, câinele HiKeVet: apasă și latră": "Hiko, the HiKeVet dog: tap and he barks",
@@ -452,7 +451,6 @@
     "Neprezentat": "No-show",
     "Nicio grijă, medicul vede la consult.": "No worries, the vet will see at the consultation.",
     "Niciun contract încă. Eu zic să alegi 12 luni.": "No contract yet. I'd go for 12 months.",
-    "Nino-nino! Venim noi la tine.": "Nee-naw! We'll come to you.",
     "Notat: :service.": "Noted: :service.",
     "Notificări": "Notifications",
     "Nu": "No",
@@ -844,5 +842,7 @@
     "Sold principal (banii tăi)": "Main balance (your money)",
     "din care cel mult :amount lei la produse": "of which at most :amount lei for products",
     "din care la produse: :amount lei": "of which for products: :amount lei",
-    "(cel mult o treime din banii depuși)": "(at most a third of the money you deposit)"
+    "(cel mult o treime din banii depuși)": "(at most a third of the money you deposit)",
+    "Hiko în taxiul veterinar, în drum spre clinică": "Hiko in the veterinary taxi, on the way to the clinic",
+    "Te luăm de acasă și te ducem la clinică.": "We pick you up at home and take you to the clinic."
 }

@@ -22,7 +22,7 @@ $paths = [
     'passport' => '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16.500h6"/>',
     'microscope' => '<path d="M9 3h4l-1 8h-2L9 3zM7 14a6 6 0 0 0 10 4M5 21h14M12 11v3"/><circle cx="12" cy="15.500" r="1.500"/>',
     'heart' => '<path d="M12 20s-7.500-4.500-7.500-10A4.300 4.300 0 0 1 12 7.500 4.300 4.300 0 0 1 19.500 10c0 5.500-7.500 10-7.500 10z"/>',
-    'ambulance' => '<path d="M2.500 7h11v10h-11zM13.500 10h4l3 3.500V17h-7"/><circle cx="7" cy="17.500" r="2"/><circle cx="17" cy="17.500" r="2"/><path d="M8 9.500v4M6 11.500h4"/>',
+    'car' => '<path d="M3 17v-4.500l2.200-5A2 2 0 0 1 7 6.300h10a2 2 0 0 1 1.800 1.200L21 12.500V17z"/><path d="M3 12.500h18M9.500 3.500h5v2.800h-5z"/><circle cx="7.500" cy="17" r="2"/><circle cx="16.500" cy="17" r="2"/>',
     'check' => '<circle cx="12" cy="12" r="9"/><path d="m8 12.500 2.800 2.800L16 9.500"/>',
     'arrow' => '<path d="M5 12h14M13 6l6 6-6 6"/>',
     'phone' => '<path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
@@ -35,5 +35,7 @@ $paths = [
     'user' => '<circle cx="12" cy="8" r="4"/><path d="M4.500 20a7.500 7.500 0 0 1 15 0"/>',
     'download' => '<path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M5 19.500h14"/>',
 ];
+// Pictograma veche de ambulanta nu mai exista: un serviciu ramas cu ea primeste masina.
+$paths['ambulance'] = $paths['car'];
 @endphp
 <svg {{ $attributes->merge(['viewBox' => '0 0 24 24', 'fill' => 'none', 'stroke' => 'currentColor', 'stroke-width' => '1.6', 'stroke-linecap' => 'round', 'stroke-linejoin' => 'round', 'aria-hidden' => 'true', 'focusable' => 'false']) }}>{!! $paths[$name] ?? $paths['paw'] !!}</svg>

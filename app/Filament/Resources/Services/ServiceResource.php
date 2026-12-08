@@ -54,7 +54,7 @@ class ServiceResource extends Resource
                 Fields::title(),
                 Fields::slug(),
                 Select::make('service_category_id')->label('Categorie')->relationship('category', 'name')->preload(),
-                Select::make('icon')->label('Pictogramă')->options(array_combine($icons = ['paw', 'flask', 'scan', 'wave', 'stethoscope', 'mask', 'pulse', 'home', 'scalpel', 'bone', 'drop', 'bowl', 'eye', 'brain', 'tooth', 'syringe', 'shield', 'chip', 'passport', 'microscope', 'heart', 'ambulance'], $icons))->default('paw'),
+                Select::make('icon')->label('Pictogramă')->options(array_combine($icons = ['paw', 'flask', 'scan', 'wave', 'stethoscope', 'mask', 'pulse', 'home', 'scalpel', 'bone', 'drop', 'bowl', 'eye', 'brain', 'tooth', 'syringe', 'shield', 'chip', 'passport', 'microscope', 'heart', 'car'], $icons))->default('paw'),
                 Textarea::make('excerpt')->label('Rezumat')->rows(2)->maxLength(500)->columnSpanFull()->helperText('Apare în lista de servicii și în Google.'),
                 Fields::rich('body', 'Descriere'),
                 Fields::image('image', 'Imagine'),

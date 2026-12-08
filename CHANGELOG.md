@@ -1,5 +1,18 @@
 # Jurnal de modificări
 
+## 0.8.4 – 08.12.2026
+
+### „Serviciu de ambulanță” devine „Transport veterinar”
+- Clinica nu are ambulanță, ci doar transport (un taxi pentru animale). Serviciul se numește acum „Transport
+  veterinar” (EN: Veterinary Transport, HU: Állatszállítás), la adresa /transport-veterinar/. Adresa veche
+  /serviciu-de-ambulanta/ trimite automat (301) spre cea nouă, în toate cele trei limbi.
+- Textul nu mai promite îngrijiri pe drum (oxigen, perfuzii, evaluarea funcțiilor vitale, targă) și spune clar
+  că transportul veterinar nu este un serviciu de ambulanță: consultația și tratamentul se fac la clinică.
+- Pe pagina Video Vet, „sunați la serviciul nostru de ambulanță” devine „vă recomandăm să ne sunați imediat”.
+- Scena animată arată acum un taxi galben cu Hiko la geam (fără girofar și cruce roșie); pictograma serviciului
+  este o mașină.
+- Schimbarea se aplică automat la actualizare, pe conținutul existent al site-ului.
+
 ## 0.8.3 – 06.12.2026
 
 ### Site-ul arată corect pe telefon

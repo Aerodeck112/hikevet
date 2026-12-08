@@ -336,20 +336,31 @@ class VetScenes
                 'extras' => self::calendar(self::heart(176, 52, 0.45).self::heart(202, 65, 0.45)).self::microscope(),
                 'front' => self::heart(344, 92, 0.9, 'vs-float'),
             ],
-            'serviciu-de-ambulanta' => [
-                'patient' => 'none', 'room' => 'road', 'label' => 'Hiko în ambulanța veterinară, cu girofarul pornit', 'caption' => 'Nino-nino! Venim noi la tine.',
+            'transport-veterinar' => [
+                'patient' => 'none', 'room' => 'road', 'label' => 'Hiko în taxiul veterinar, în drum spre clinică', 'caption' => 'Te luăm de acasă și te ducem la clinică.',
                 'extras' => '<g class="vs-drive">'
-                    .'<path d="M60 230 V128 Q60 112 76 112 H250 V230 Z" fill="#fff" stroke="'.$ink.'" stroke-width="5" stroke-linejoin="round"/>'
-                    .'<path d="M250 230 V140 H300 Q316 140 324 156 L340 190 V230 Z" fill="#fff" stroke="'.$ink.'" stroke-width="5" stroke-linejoin="round"/>'
-                    .'<path d="M262 152 H298 Q308 152 312 160 L324 186 H262 Z" fill="#BDE3FF" stroke="'.$ink.'" stroke-width="4"/>'
-                    .'<rect x="60" y="184" width="280" height="16" fill="#21B073" stroke="'.$ink.'" stroke-width="4"/>'
-                    .'<circle cx="150" cy="150" r="22" fill="#fff" stroke="#E11D2E" stroke-width="4"/><path d="M150 136 v28 M136 150 h28" stroke="#E11D2E" stroke-width="8" stroke-linecap="round"/>'
-                    .'<rect x="140" y="98" width="30" height="16" rx="6" class="vs-siren" fill="#1E3BA8" stroke="'.$ink.'" stroke-width="3"/>'
+                    .'<path d="M44 230 V188 Q44 172 60 170 L104 166 L136 124 Q142 116 154 116 H252 Q264 116 272 126 L304 166 L340 170 Q356 172 356 188 V230 Z" fill="#FFC21F" stroke="'.$ink.'" stroke-width="5" stroke-linejoin="round"/>'
+                    .'<path d="M146 166 L164 132 H204 V166 Z M214 166 V132 H252 Q258 132 262 138 L282 166 Z" fill="#BDE3FF" stroke="'.$ink.'" stroke-width="4" stroke-linejoin="round"/>'
+                    .self::checker(56, 186, 288)
+                    .'<rect x="174" y="92" width="60" height="24" rx="7" fill="#fff" stroke="'.$ink.'" stroke-width="4"/>'
+                    .'<text x="204" y="110" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="800" fill="'.$ink.'">TAXI</text>'
+                    .'<circle cx="346" cy="196" r="7" fill="#fff" stroke="'.$ink.'" stroke-width="3"/><path d="M196 176 h18" stroke="'.$ink.'" stroke-width="4" stroke-linecap="round"/>'
                     .'<g class="vs-wheel"><circle cx="112" cy="232" r="22" fill="'.$ink.'"/><circle cx="112" cy="232" r="9" fill="#C9D3E6"/><path d="M112 214 v36 M94 232 h36" stroke="#4B4560" stroke-width="3"/></g>'
                     .'<g class="vs-wheel"><circle cx="290" cy="232" r="22" fill="'.$ink.'"/><circle cx="290" cy="232" r="9" fill="#C9D3E6"/><path d="M290 214 v36 M272 232 h36" stroke="#4B4560" stroke-width="3"/></g>'
-                    .'</g><g class="vs-speed" stroke="'.$ink.'" stroke-width="4" stroke-linecap="round"><path d="M20 150 h26 M12 176 h34 M24 202 h22"/></g>',
-                'front' => '<g class="vs-drive">'.preg_replace('/<svg class="mascot ([^"]+)"/', '<svg class="mascot $1 vs-patient" x="258" y="116" width="62" height="60"', preg_replace('/\{\{--.*?--\}\}/s', '', view('partials.mascot-dog')->render()), 1).'</g>',
+                    .'</g><g class="vs-speed" stroke="'.$ink.'" stroke-width="4" stroke-linecap="round"><path d="M10 150 h26 M4 176 h30 M14 202 h20"/></g>',
+                'front' => '<g class="vs-drive">'.preg_replace('/<svg class="mascot ([^"]+)"/', '<svg class="mascot $1 vs-patient" x="214" y="112" width="56" height="54"', preg_replace('/\{\{--.*?--\}\}/s', '', view('partials.mascot-dog')->render()), 1).'</g>',
             ],
         ];
+    }
+
+    /** Banda in carouri a taxiului: doua randuri de patratele alternante. */
+    private static function checker(int $x, int $y, int $w): string
+    {
+        $out = '<rect x="'.$x.'" y="'.$y.'" width="'.$w.'" height="16" fill="#fff" stroke="'.self::INK.'" stroke-width="3"/>';
+        for ($i = 0, $n = intdiv($w, 8); $i < $n; $i++) {
+            $out .= '<rect x="'.($x + $i * 8).'" y="'.($y + ($i % 2) * 8).'" width="8" height="8" fill="'.self::INK.'"/>';
+        }
+
+        return $out;
     }
 }

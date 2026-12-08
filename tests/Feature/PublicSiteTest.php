@@ -27,7 +27,7 @@ class PublicSiteTest extends TestCase
     }
 
     /** Toate adresele din sitemap-ul WordPress (wp-sitemap-posts-page-1.xml si -post-1.xml), verificate la 12.11.2026. */
-    public const WORDPRESS_URLS = ['/', '/abonamente', '/echipa', '/hikevet-contact', '/video-vet', '/servicii', '/servicii-ortopedie', '/serviciu-de-ambulanta', '/analize-de-laborator',
+    public const WORDPRESS_URLS = ['/', '/abonamente', '/echipa', '/hikevet-contact', '/video-vet', '/servicii', '/servicii-ortopedie', '/transport-veterinar', '/analize-de-laborator',
         '/radiografie', '/ecografie', '/medicina-interna', '/anestezie-inhalatorie-si-analgezie', '/terapie-intensiva', '/consultatii-la-domiciliu', '/chirurgie-tesuturi-moi', '/dermatologie',
         '/nutritie', '/oftamologie', '/neurologie', '/detartraj', '/vaccinare', '/deparazitare-interna', '/deparazitare-externa', '/microcipare', '/testarea-progesteronului', '/pasaport-calatorie',
         '/citologie-vaginala', '/inseminare-artificiala', '/intrebari-frecvente', '/blog', '/tur-3d', '/termeni-si-conditii-abonamente', '/contract-abonament', '/anexa-abonamente', '/ghid-proprietar',
@@ -47,7 +47,7 @@ class PublicSiteTest extends TestCase
     public function test_retired_wordpress_urls_redirect_permanently(): void
     {
         foreach (['/shop' => '/', '/cart' => '/', '/checkout' => '/', '/my-account' => '/acces-cont/', '/thank-you-page' => '/acces-cont/', '/inregistrare-cont' => '/acces-cont/',
-            '/asigurari' => '/abonamente/', '/category/uncategorized' => '/blog/', '/feed' => '/blog/'] as $from => $to) {
+            '/asigurari' => '/abonamente/', '/serviciu-de-ambulanta' => '/transport-veterinar/', '/category/uncategorized' => '/blog/', '/feed' => '/blog/'] as $from => $to) {
             $this->get($from)->assertStatus(301)->assertRedirect('http://localhost:8000'.$to);
         }
         $this->get('/?page_id=2903')->assertStatus(301)->assertRedirect('http://localhost:8000/servicii/');

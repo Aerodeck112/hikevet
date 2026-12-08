@@ -350,7 +350,6 @@
     "Hiko doarme liniștit sub anestezie, cu masca pe bot": "Hiko nyugodtan alszik altatásban, maszkkal az orrán",
     "Hiko la terapie intensivă, cu perfuzie și monitor": "Hiko az intenzív osztályon, infúzióval és monitorral",
     "Hiko scrie…": "Hiko ír…",
-    "Hiko în ambulanța veterinară, cu girofarul pornit": "Hiko az állatmentőben, bekapcsolt villogóval",
     "Hiko, asistentul HiKeVet": "Hiko, a HiKeVet asszisztense",
     "Hiko, câinele HiKeVet": "Hiko, a HiKeVet kutyája",
     "Hiko, câinele HiKeVet: apasă și latră": "Hiko, a HiKeVet kutyája: nyomd meg, és ugat",
@@ -452,7 +451,6 @@
     "Neprezentat": "Nem jelent meg",
     "Nicio grijă, medicul vede la consult.": "Semmi gond, az állatorvos a vizsgálaton megnézi.",
     "Niciun contract încă. Eu zic să alegi 12 luni.": "Még nincs szerződés. Én a 12 hónapot választanám.",
-    "Nino-nino! Venim noi la tine.": "Tütü-tütü! Mi megyünk hozzád.",
     "Notat: :service.": "Feljegyeztem: :service.",
     "Notificări": "Értesítések",
     "Nu": "Nem",
@@ -844,5 +842,7 @@
     "Sold principal (banii tăi)": "Fő egyenleg (a te pénzed)",
     "din care cel mult :amount lei la produse": "ebből legfeljebb :amount lej termékekre",
     "din care la produse: :amount lei": "ebből termékekre: :amount lej",
-    "(cel mult o treime din banii depuși)": "(a befizetett pénz legfeljebb egyharmada)"
+    "(cel mult o treime din banii depuși)": "(a befizetett pénz legfeljebb egyharmada)",
+    "Hiko în taxiul veterinar, în drum spre clinică": "Hiko az állattaxiban, úton a rendelő felé",
+    "Te luăm de acasă și te ducem la clinică.": "Otthonról elhozunk, és bevisszük a rendelőbe."
 }
