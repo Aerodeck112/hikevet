@@ -34,6 +34,11 @@ $paths = [
     'video' => '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10.500 5-3v9l-5-3"/>',
     'user' => '<circle cx="12" cy="8" r="4"/><path d="M4.500 20a7.500 7.500 0 0 1 15 0"/>',
     'download' => '<path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M5 19.500h14"/>',
+    'laser' => '<path d="M3 20 6.500 16.500M6.500 16.500l3-3 1.800 1.800-3 3zM11 13l3.500-3.500"/><circle cx="17" cy="7" r="2.200"/><path d="M17 2.500v1.300M21.500 7h-1.300M20.200 3.800l-.900.900M20.200 10.200l-.900-.900M13.800 3.800l.900.900"/>',
+    'tecar' => '<path d="M4 18c2-2.500 4-2.500 6 0s4 2.500 6 0 4-2.500 4-2.500"/><path d="M12 3c1.800 2 2.600 3.800 2.600 5.300a2.600 2.600 0 0 1-5.200 0C9.400 6.800 10.200 5 12 3z"/>',
+    'ultrasound' => '<path d="M9 3h6v7a3 3 0 0 1-6 0V3z"/><path d="M7.500 15.500a6 6 0 0 0 9 0M5.500 18a9 9 0 0 0 13 0M12 13v1"/>',
+    'bolt' => '<path d="M13 2.500 5.500 13.500h5.500L10 21.500l8-11.500h-5.500L13 2.500z"/>',
+    'magnet' => '<path d="M6 4h4v8a2 2 0 0 0 4 0V4h4v8a6 6 0 0 1-12 0V4z"/><path d="M6 8h4M14 8h4"/>',
 ];
 // Pictograma veche de ambulanta nu mai exista: un serviciu ramas cu ea primeste masina.
 $paths['ambulance'] = $paths['car'];

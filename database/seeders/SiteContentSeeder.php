@@ -10,6 +10,7 @@ use App\Models\Redirect;
 use App\Models\Service;
 use App\Models\ServiceCategory;
 use App\Models\TeamMember;
+use App\Services\Translations\ContentTranslations;
 use App\Support\Settings;
 use Illuminate\Database\Seeder;
 
@@ -45,7 +46,7 @@ class SiteContentSeeder extends Seeder
         foreach ($data['services'] as $s) {
             Service::firstOrCreate(['slug' => $s['slug']], [
                 'service_category_id' => $categories[$s['category']] ?? null, 'name' => $s['name'], 'excerpt' => $s['excerpt'],
-                'body' => $s['body'], 'icon' => $s['icon'], 'booking_url' => $s['booking_url'] ?: null, 'sort' => $s['sort'],
+                'body' => $s['body'], 'icon' => $s['icon'], 'booking_url' => $s['booking_url'] ?: null, 'sort' => $s['sort'], 'image' => $s['image'] ?? null,
                 'is_published' => true, 'duration_minutes' => 30,
             ]);
         }
@@ -96,6 +97,6 @@ class SiteContentSeeder extends Seeder
         }
 
         // Traducerile in engleza si maghiara ale continutului de mai sus.
-        app(\App\Services\Translations\ContentTranslations::class)->importBundled();
+        app(ContentTranslations::class)->importBundled();
     }
 }

@@ -844,5 +844,15 @@
     "din care la produse: :amount lei": "ebből termékekre: :amount lej",
     "(cel mult o treime din banii depuși)": "(a befizetett pénz legfeljebb egyharmada)",
     "Hiko în taxiul veterinar, în drum spre clinică": "Hiko az állattaxiban, úton a rendelő felé",
-    "Te luăm de acasă și te ducem la clinică.": "Otthonról elhozunk, és bevisszük a rendelőbe."
+    "Te luăm de acasă și te ducem la clinică.": "Otthonról elhozunk, és bevisszük a rendelőbe.",
+    "Medicul îi face lui Hiko laserterapie; Hiko poartă ochelari de protecție": "Az orvos lézerterápiát ad Hikónak; Hiko védőszemüveget visel",
+    "Pune-ți ochelarii! Lumina ajută la vindecare.": "Fel a szemüveget! A fény segíti a gyógyulást.",
+    "Medicul îi face lui Hiko terapie Tecar": "Az orvos TECAR-terápiát ad Hikónak",
+    "O căldură plăcută, chiar acolo unde doare.": "Kellemes melegség, pont ott, ahol fáj.",
+    "Medicul îi face lui Hiko terapie cu ultrasunete": "Az orvos ultrahangterápiát ad Hikónak",
+    "Un micro-masaj cu sunet, în profunzime.": "Mély mikromasszázs, hanggal.",
+    "Medicul îi face Razei electrostimulare": "Az orvos elektrostimulációt ad Razának",
+    "Furnică puțin, dar mușchii mei lucrează!": "Kicsit bizsereg, de az izmaim dolgoznak!",
+    "Raza primește magnetoterapie, culcată liniștit pe masă": "Raza magnetoterápiát kap, nyugodtan fekszik az asztalon",
+    "Stau liniștită, iar magnetul își face treaba.": "Nyugodtan fekszem, a mágnes pedig teszi a dolgát."
 }

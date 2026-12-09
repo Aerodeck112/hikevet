@@ -229,6 +229,57 @@
    "icon": "car",
    "booking_url": "https://vet.digitail.io/clinics/clinica-veterinara-hikevet",
    "sort": 22
+  },
+  {
+   "slug": "laserterapie",
+   "name": "Laserterapie",
+   "category": "recuperare",
+   "excerpt": "Lumina laser terapeutic ajută la calmarea durerii și a inflamației și susține vindecarea țesuturilor. Ședința e nedureroasă, iar pacientul poartă ochelari de protecție.",
+   "body": "<p>Laserterapia folosește lumina unui laser terapeutic, cu mai multe lungimi de undă, pentru a stimula țesuturile tratate. Este folosită pentru a calma durerea și inflamația, pentru a reduce umflăturile (edemul) și pentru a susține vindecarea rănilor și a țesuturilor după operații sau traumatisme.</p><p>Se recomandă, de exemplu, în artroze și dureri articulare, în recuperarea după intervenții ortopedice, în contracturi și întinderi musculare, la plăgi care se vindecă greu sau la animalele în vârstă cu dureri cronice.</p><p>Ședința este nedureroasă: animăluțul simte cel mult o căldură plăcută. Pentru siguranță, el poartă ochelari speciali de protecție, la fel ca medicul.</p><p>Terapia se face doar la recomandarea medicului, după consultație. Medicul stabilește dacă e potrivită pentru animăluțul tău, ce zonă se tratează, cât durează o ședință și câte ședințe sunt necesare. Nu orice afecțiune se tratează așa, iar unele animale nu sunt candidate potrivite (de exemplu, în anumite boli sau în sarcină); de aceea verificăm întâi.</p><p>Poate fi combinată cu celelalte terapii de recuperare din clinică: tecar, ultrasunet, electrostimulare, magnetoterapie și laserterapie.</p>",
+   "icon": "laser",
+   "booking_url": "https://vet.digitail.io/clinics/clinica-veterinara-hikevet",
+   "sort": 23,
+   "image": "media/2026/clinica/laserterapie.webp"
+  },
+  {
+   "slug": "terapie-tecar",
+   "name": "Terapie Tecar",
+   "category": "recuperare",
+   "excerpt": "Tecarterapia încălzește țesuturile din interior, cu energie de radiofrecvență, pentru a calma durerea și a ajuta recuperarea mușchilor și a articulațiilor.",
+   "body": "<p>Terapia Tecar (transfer de energie capacitiv și rezistiv) folosește curent de radiofrecvență care produce căldură chiar în interiorul țesuturilor tratate. Căldura crește circulația locală, relaxează musculatura și ajută la calmarea durerii.</p><p>Se folosește, de exemplu, în recuperarea după operații ortopedice și traumatisme, în artroze, contracturi și dureri musculare, precum și în tendinite și alte probleme ale aparatului locomotor.</p><p>În timpul ședinței, medicul mișcă ușor electrodul peste zona tratată, iar animăluțul simte o căldură plăcută. Mulți pacienți se relaxează și chiar ațipesc.</p><p>Terapia se face doar la recomandarea medicului, după consultație. Medicul stabilește dacă e potrivită pentru animăluțul tău, ce zonă se tratează, cât durează o ședință și câte ședințe sunt necesare. Nu orice afecțiune se tratează așa, iar unele animale nu sunt candidate potrivite (de exemplu, în anumite boli sau în sarcină); de aceea verificăm întâi.</p><p>Poate fi combinată cu celelalte terapii de recuperare din clinică: tecar, ultrasunet, electrostimulare, magnetoterapie și laserterapie.</p>",
+   "icon": "tecar",
+   "booking_url": "https://vet.digitail.io/clinics/clinica-veterinara-hikevet",
+   "sort": 24
+  },
+  {
+   "slug": "terapie-cu-ultrasunete",
+   "name": "Terapie cu ultrasunete",
+   "category": "recuperare",
+   "excerpt": "Ultrasunetul terapeutic lucrează în profunzimea țesuturilor moi: ajută la calmarea durerii și a inflamației și la recuperarea tendoanelor, ligamentelor și mușchilor.",
+   "body": "<p>Terapia cu ultrasunete folosește unde sonore de înaltă frecvență care pătrund în țesuturile moi. Nu este același lucru cu ecografia: ecografia ne ajută să vedem în interiorul corpului, iar ultrasunetul terapeutic tratează.</p><p>Undele produc un micro-masaj și o încălzire ușoară în profunzime, care ajută la calmarea durerii și a inflamației și susțin recuperarea. Se folosește, de exemplu, la probleme ale tendoanelor și ligamentelor, la contracturi musculare, la cicatrici rigide și în recuperarea după operații.</p><p>Medicul aplică un gel pe piele și mișcă ușor capul aparatului peste zona tratată. Ședința nu doare.</p><p>Terapia se face doar la recomandarea medicului, după consultație. Medicul stabilește dacă e potrivită pentru animăluțul tău, ce zonă se tratează, cât durează o ședință și câte ședințe sunt necesare. Nu orice afecțiune se tratează așa, iar unele animale nu sunt candidate potrivite (de exemplu, în anumite boli sau în sarcină); de aceea verificăm întâi.</p><p>Poate fi combinată cu celelalte terapii de recuperare din clinică: tecar, ultrasunet, electrostimulare, magnetoterapie și laserterapie.</p>",
+   "icon": "ultrasound",
+   "booking_url": "https://vet.digitail.io/clinics/clinica-veterinara-hikevet",
+   "sort": 25
+  },
+  {
+   "slug": "electrostimulare",
+   "name": "Electrostimulare",
+   "category": "recuperare",
+   "excerpt": "Impulsuri electrice blânde, aplicate prin electrozi pe piele, pun mușchii la lucru și ajută la calmarea durerii, mai ales după operații sau perioade lungi de imobilizare.",
+   "body": "<p>Electrostimularea folosește impulsuri electrice blânde, transmise prin electrozi așezați pe piele. În funcție de program, impulsurile fac mușchii să se contracte sau ajută la calmarea durerii.</p><p>Este utilă, de exemplu, pentru a preveni sau a reduce pierderea masei musculare după operații, fracturi sau perioade lungi de stat pe loc, în recuperarea după unele probleme neurologice (de exemplu, după o hernie de disc) și în durerile musculare și articulare.</p><p>Intensitatea se reglează treptat, ca animăluțul să fie confortabil. Simte o furnicătură sau o contracție ușoară a mușchiului.</p><p>Terapia se face doar la recomandarea medicului, după consultație. Medicul stabilește dacă e potrivită pentru animăluțul tău, ce zonă se tratează, cât durează o ședință și câte ședințe sunt necesare. Nu orice afecțiune se tratează așa, iar unele animale nu sunt candidate potrivite (de exemplu, în anumite boli sau în sarcină); de aceea verificăm întâi.</p><p>Poate fi combinată cu celelalte terapii de recuperare din clinică: tecar, ultrasunet, electrostimulare, magnetoterapie și laserterapie.</p>",
+   "icon": "bolt",
+   "booking_url": "https://vet.digitail.io/clinics/clinica-veterinara-hikevet",
+   "sort": 26
+  },
+  {
+   "slug": "magnetoterapie",
+   "name": "Magnetoterapie",
+   "category": "recuperare",
+   "excerpt": "Câmpuri magnetice pulsate, de joasă frecvență, susțin vindecarea oaselor și a țesuturilor și ajută în artroze și dureri cronice. Ședința e liniștită și fără contact dureros.",
+   "body": "<p>Magnetoterapia folosește câmpuri magnetice pulsate, de joasă frecvență, care trec prin țesuturi, inclusiv prin oase. Este folosită pentru a susține vindecarea oaselor după fracturi și operații ortopedice, pentru a calma durerea și inflamația și în afecțiuni cronice, precum artrozele.</p><p>Un avantaj este că nu necesită tunderea blănii și, de multe ori, se poate face și peste bandaj. Animăluțul stă liniștit, culcat, cât timp aparatul lucrează; nu simte nimic neplăcut.</p><p>Terapia se face doar la recomandarea medicului, după consultație. Medicul stabilește dacă e potrivită pentru animăluțul tău, ce zonă se tratează, cât durează o ședință și câte ședințe sunt necesare. Nu orice afecțiune se tratează așa, iar unele animale nu sunt candidate potrivite (de exemplu, în anumite boli sau în sarcină); de aceea verificăm întâi.</p><p>Poate fi combinată cu celelalte terapii de recuperare din clinică: tecar, ultrasunet, electrostimulare, magnetoterapie și laserterapie.</p>",
+   "icon": "magnet",
+   "booking_url": "https://vet.digitail.io/clinics/clinica-veterinara-hikevet",
+   "sort": 27
   }
  ],
  "team": [
@@ -884,6 +935,11 @@
    "slug": "acasa",
    "name": "La domiciliu și urgențe",
    "sort": 4
+  },
+  {
+   "slug": "recuperare",
+   "name": "Fizioterapie și recuperare",
+   "sort": 5
   }
  ]
 }

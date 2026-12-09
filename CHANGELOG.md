@@ -1,5 +1,24 @@
 # Jurnal de modificări
 
+## 0.8.6 – 10.12.2026
+
+### Servicii noi: fizioterapie și recuperare
+- Categorie nouă pe pagina Servicii, „Fizioterapie și recuperare” (EN: Physiotherapy and rehabilitation,
+  HU: Fizioterápia és rehabilitáció), cu cinci servicii, fiecare cu pagina lui în română, engleză și maghiară:
+  Laserterapie (/laserterapie/), Terapie Tecar (/terapie-tecar/), Terapie cu ultrasunete
+  (/terapie-cu-ultrasunete/), Electrostimulare (/electrostimulare/) și Magnetoterapie (/magnetoterapie/).
+- Textele spun ce este fiecare terapie și la ce se folosește de obicei, fără prețuri, fără număr de ședințe și
+  fără promisiuni de vindecare. Fiecare pagină precizează că terapia se face doar la recomandarea medicului,
+  după consultație. Pagina de ultrasunet explică diferența față de ecografie.
+- Fiecare serviciu are scena lui animată: medicul îi face lui Hiko laserterapie (cu ochelari de protecție),
+  Tecar sau ultrasunet pe lăbuță, Razei electrostimulare, iar magnetoterapia o primește dormind sub arcul
+  magnetic. Pictograme noi pentru cele cinci servicii, disponibile și în admin.
+- Pagina de laserterapie arată poza din clinică cu un câine la laser, cu ochelari de protecție. Orice serviciu
+  poate avea acum o poză (câmpul „Imagine” din admin), afișată deasupra textului.
+- Pe un site deja instalat, actualizarea adaugă categoria și serviciile o singură dată, cu traducerile lor. Un
+  serviciu cu aceeași adresă, adăugat deja de mână în admin, rămâne neschimbat.
+- Serviciile noi apar automat în programări, în asistentul de pe site și în sitemap.
+
 ## 0.8.5 – 09.12.2026
 
 ### Carduri cadou și carduri de abonament în panoul de control

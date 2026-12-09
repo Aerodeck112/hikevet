@@ -336,6 +336,48 @@ class VetScenes
                 'extras' => self::calendar(self::heart(176, 52, 0.45).self::heart(202, 65, 0.45)).self::microscope(),
                 'front' => self::heart(344, 92, 0.9, 'vs-float'),
             ],
+            'laserterapie' => [
+                'patient' => 'dog', 'label' => 'Medicul îi face lui Hiko laserterapie; Hiko poartă ochelari de protecție', 'caption' => 'Pune-ți ochelarii! Lumina ajută la vindecare.',
+                'hand' => [226, 184],
+                'extras' => self::device(298, 20).'<path d="M298 80 Q240 96 222 168" stroke="'.$ink.'" stroke-width="3" fill="none"/>',
+                'front' => '<g><path d="M244 136 Q236 128 226 132 M316 136 Q324 128 332 132" stroke="'.$ink.'" stroke-width="5" fill="none" stroke-linecap="round"/>'
+                    .'<circle cx="260" cy="140.5" r="14" fill="'.$ink.'" stroke="#F3E6B3" stroke-width="5"/><circle cx="300" cy="140.5" r="14" fill="'.$ink.'" stroke="#F3E6B3" stroke-width="5"/>'
+                    .'<path d="M274 140 h12" stroke="#F3E6B3" stroke-width="5"/><path d="M253 134 q5 -4 10 -2 M293 134 q5 -4 10 -2" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>',
+                'tool' => '<g transform="translate(240 200) rotate(-40)"><rect x="-8" y="-34" width="16" height="36" rx="6" fill="#C9D3E6" stroke="'.$ink.'" stroke-width="3"/><rect x="-9" y="-40" width="18" height="9" rx="3" fill="'.$ink.'"/></g>'
+                    .'<circle cx="246" cy="208" r="12" fill="#FF3B4E" opacity=".35" class="vs-beam"/><circle cx="246" cy="208" r="5" fill="#FF3B4E" class="vs-beam"/>',
+            ],
+            'terapie-tecar' => [
+                'patient' => 'dog', 'label' => 'Medicul îi face lui Hiko terapie Tecar', 'caption' => 'O căldură plăcută, chiar acolo unde doare.',
+                'hand' => [232, 184],
+                'extras' => self::device(298, 20).'<path d="M298 84 Q236 110 226 172" stroke="'.$ink.'" stroke-width="3" fill="none"/>',
+                'tool' => '<circle cx="246" cy="210" r="16" fill="#FF8A1F" opacity=".3" class="vs-beam"/>'
+                    .'<g class="vs-slide"><g transform="translate(244 204) rotate(-30)"><rect x="-6" y="-30" width="12" height="30" rx="5" fill="#C9D3E6" stroke="'.$ink.'" stroke-width="3"/><ellipse cx="0" cy="2" rx="12" ry="5" fill="#FF8A1F" stroke="'.$ink.'" stroke-width="3"/></g></g>'
+                    .'<g class="vs-wave" stroke="#FF8A1F" stroke-width="3.5" fill="none" stroke-linecap="round"><path d="M218 196 q-5 -7 0 -14 q5 -7 0 -14"/><path d="M206 204 q-5 -7 0 -14 q5 -7 0 -14"/></g>',
+            ],
+            'terapie-cu-ultrasunete' => [
+                'patient' => 'dog', 'label' => 'Medicul îi face lui Hiko terapie cu ultrasunete', 'caption' => 'Un micro-masaj cu sunet, în profunzime.',
+                'hand' => [230, 184],
+                'extras' => self::device(298, 20).'<path d="M298 84 Q236 110 224 172" stroke="'.$ink.'" stroke-width="3" fill="none"/>',
+                'tool' => '<g class="vs-slide"><g transform="translate(244 202) rotate(-32)"><rect x="-8" y="-28" width="16" height="30" rx="7" fill="#C9D3E6" stroke="'.$ink.'" stroke-width="3"/><rect x="-11" y="0" width="22" height="7" rx="3" fill="#13958A" stroke="'.$ink.'" stroke-width="2.5"/></g></g>'
+                    .'<g class="vs-wave" stroke="#13958A" stroke-width="3.5" fill="none" stroke-linecap="round"><path d="M226 214 q-8 -8 0 -16"/><path d="M216 220 q-12 -14 0 -28"/></g>'
+                    .'<circle cx="262" cy="216" r="2.5" fill="#9FD5FF"/><circle cx="236" cy="218" r="2" fill="#9FD5FF"/>',
+            ],
+            'electrostimulare' => [
+                'patient' => 'cat', 'label' => 'Medicul îi face Razei electrostimulare', 'caption' => 'Furnică puțin, dar mușchii mei lucrează!',
+                'hand' => [178, 182],
+                'extras' => '<g><rect x="156" y="170" width="46" height="38" rx="7" fill="#F4F6FB" stroke="'.$ink.'" stroke-width="3"/><rect x="162" y="176" width="24" height="16" rx="3" fill="'.$ink.'"/>'
+                    .'<path d="M176 178 l-5 7 h5 l-3 6" stroke="#FFC21F" stroke-width="2.5" fill="none" stroke-linejoin="round" class="vs-blink"/><circle cx="194" cy="186" r="4" fill="#E6177A" stroke="'.$ink.'" stroke-width="2"/></g>',
+                'front' => '<path d="M200 180 Q232 168 254 186 M200 196 Q260 214 298 192" stroke="#E6177A" stroke-width="3" fill="none"/>'
+                    .'<rect x="246" y="180" width="18" height="14" rx="4" fill="#fff" stroke="'.$ink.'" stroke-width="3"/><rect x="290" y="186" width="18" height="14" rx="4" fill="#fff" stroke="'.$ink.'" stroke-width="3"/>'
+                    .'<g class="vs-blink" stroke="#FFC21F" stroke-width="3" stroke-linecap="round"><path d="M255 172 v-8 M247 175 l-5 -5 M263 175 l5 -5"/><path d="M299 178 v-8 M291 181 l-5 -5 M307 181 l5 -5"/></g>',
+            ],
+            'magnetoterapie' => [
+                'patient' => 'cat', 'asleep' => true, 'label' => 'Raza primește magnetoterapie, culcată liniștit pe masă', 'caption' => 'Stau liniștită, iar magnetul își face treaba.',
+                'extras' => self::device(298, 18),
+                'front' => '<path d="M212 214 Q212 86 278 86 Q344 86 344 214" stroke="'.$ink.'" stroke-width="16" fill="none" stroke-linecap="round"/>'
+                    .'<path d="M212 214 Q212 86 278 86 Q344 86 344 214" stroke="#B48CE8" stroke-width="9" fill="none" stroke-linecap="round"/>'
+                    .'<g class="vs-wave" stroke="#B48CE8" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="4 7"><path d="M228 206 Q228 104 278 104 Q328 104 328 206"/><path d="M196 214 Q196 70 278 70 Q360 70 360 214"/></g>',
+            ],
             'transport-veterinar' => [
                 'patient' => 'none', 'room' => 'road', 'label' => 'Hiko în taxiul veterinar, în drum spre clinică', 'caption' => 'Te luăm de acasă și te ducem la clinică.',
                 'extras' => '<g class="vs-drive">'
@@ -351,6 +393,19 @@ class VetScenes
                 'front' => '<g class="vs-drive">'.preg_replace('/<svg class="mascot ([^"]+)"/', '<svg class="mascot $1 vs-patient" x="214" y="112" width="56" height="54"', preg_replace('/\{\{--.*?--\}\}/s', '', view('partials.mascot-dog')->render()), 1).'</g>',
             ],
         ];
+    }
+
+    /** Aparatul de fizioterapie de pe perete/raft: ecran negru cu un cadran rosu si bara de stare. */
+    private static function device(int $x, int $y, string $screen = ''): string
+    {
+        $ink = self::INK;
+
+        return '<g><rect x="'.$x.'" y="'.$y.'" width="88" height="70" rx="10" fill="#F4F6FB" stroke="'.$ink.'" stroke-width="3"/>'
+            .'<rect x="'.($x + 7).'" y="'.($y + 7).'" width="74" height="48" rx="6" fill="'.$ink.'"/>'
+            .'<circle cx="'.($x + 26).'" cy="'.($y + 28).'" r="12" fill="none" stroke="#E11D2E" stroke-width="3.5" stroke-dasharray="52 80" class="vs-glow"/>'
+            .'<rect x="'.($x + 44).'" y="'.($y + 18).'" width="4" height="22" rx="2" fill="#fff"/><rect x="'.($x + 52).'" y="'.($y + 22).'" width="4" height="18" rx="2" fill="#fff"/><rect x="'.($x + 60).'" y="'.($y + 16).'" width="4" height="24" rx="2" fill="#fff"/>'
+            .'<rect x="'.($x + 28).'" y="'.($y + 60).'" width="32" height="5" rx="2.5" fill="#FF8A1F"/>'
+            .$screen.'</g>';
     }
 
     /** Banda in carouri a taxiului: doua randuri de patratele alternante. */

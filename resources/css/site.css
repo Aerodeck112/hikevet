@@ -240,6 +240,8 @@ h1, h2, h3, h4, .display, .h-sm, .lead, .btn { overflow-wrap: break-word; -webki
 .crumbs li + li::before { content: '/'; margin-right: 0.4rem; color: var(--line); }
 .crumbs a { color: var(--body); }
 .prose { max-width: 70ch; }
+.service-photo { margin: 0 0 1.75rem; max-width: 420px; }
+.service-photo img { display: block; width: 100%; height: auto; border-radius: 22px; border: 3px solid var(--ink); box-shadow: var(--shadow-hard); }
 .prose h2 { font: 600 var(--step-1)/1.2 var(--text); margin: 2em 0 0.6em; }
 .prose h3 { font: 600 1.2rem/1.3 var(--text); margin: 1.6em 0 0.5em; }
 .prose ul, .prose ol { padding-left: 1.2em; margin: 0 0 1em; }

@@ -5,6 +5,9 @@
 <section style="padding-bottom: var(--section)">
     <div class="wrap with-aside">
         <article class="prose">
+            @if ($service->image)
+                <figure class="service-photo"><x-img :src="$service->image" :alt="$service->name" sizes="(max-width: 880px) 92vw, 46vw" /></figure>
+            @endif
             {!! $service->body !!}
         </article>
         <aside class="aside-card">

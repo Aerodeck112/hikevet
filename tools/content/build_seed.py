@@ -66,6 +66,10 @@ for i, slug in enumerate(order):
     out['services'].append({'slug': slug, 'name': name, 'category': cat_of.get(slug, 'medicina'), 'excerpt': excerpt(body),
         'body': body, 'icon': ICONS.get(slug, 'paw'), 'booking_url': booking, 'sort': i})
 out['service_categories'] = [{'slug': c, 'name': n, 'sort': i} for i, (c, n, _) in enumerate(CATEGORIES)]
+# Servicii adaugate ulterior de clinica (nu existau pe site-ul vechi): textele lor sunt in services-added.json.
+added = json.load(open(os.path.join(ROOT, 'database/seeders/data/services-added.json'), encoding='utf8'))
+out['services'] += added['services']
+out['service_categories'] += added['service_categories']
 
 # --- Echipa: doar persoanele numite pe site
 eb = blocks('echipa')
