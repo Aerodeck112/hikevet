@@ -1,5 +1,25 @@
 # Jurnal de modificări
 
+## 0.8.5 – 09.12.2026
+
+### Carduri cadou și carduri de abonament în panoul de control
+- Două taburi noi în meniul CRM: „Carduri cadou” și „Carduri abonament”. Primele 20 de serii din fiecare tip
+  (HKV-C-000001 – HKV-C-000020 și HKV-A-000001 – HKV-A-000020, cele de pe cardurile tipărite) sunt deja
+  încărcate, ca disponibile.
+- „Scanează card”: cititorul de coduri de bare scrie seria de pe spatele cardului și deschide direct fișa lui.
+  Seria se găsește și scrisă de mână, cu sau fără cratime; apare și în căutarea de sus a panoului.
+- Card cadou: „Activează cardul” la vânzare (valoarea în lei, opțional clientul), apoi „Plătește cu cardul”
+  scade suma din sold. Fișa arată soldul rămas și toate mișcările, cu data și persoana care a operat.
+  Cardul ajuns la zero devine „Folosit integral”. Anularea (card pierdut sau deteriorat) cere un motiv și
+  aduce soldul la zero. Soldul cardului cadou este separat de Wallet.
+- Card de abonament: „Dă cardul unui abonament” îl leagă de un contract activ sau care așteaptă plata la
+  clinică; fișa arată clientul, animalul și până când e valabil abonamentul. Un contract are un singur card
+  valid; dacă se pierde, cardul se anulează și clientul primește altul. Seria cardului apare și în lista de
+  contracte.
+- Recepția și medicii activează carduri, plătesc cu ele și dau carduri de abonament; anularea cardurilor cadou
+  o pot face medicii și administratorii. „Adaugă serii” (pentru carduri tipărite ulterior) este doar pentru
+  administratori. Toate operațiunile apar în jurnalul de audit.
+
 ## 0.8.4 – 08.12.2026
 
 ### „Serviciu de ambulanță” devine „Transport veterinar”

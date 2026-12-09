@@ -65,8 +65,8 @@ class ContractResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return $table->defaultSort('id', 'desc')->modifyQueryUsing(fn ($query) => $query->with('client'))->columns([
-            TextColumn::make('number')->label('Număr')->searchable()->sortable()->description(fn (Contract $r) => 'semnat '.$r->signed_at?->format('d.m.Y H:i')),
+        return $table->defaultSort('id', 'desc')->modifyQueryUsing(fn ($query) => $query->with(['client', 'card']))->columns([
+            TextColumn::make('number')->label('Număr')->searchable()->sortable()->description(fn (Contract $r) => 'semnat '.$r->signed_at?->format('d.m.Y H:i').($r->card ? ' · card '.$r->card->serial : '')),
             TextColumn::make('client.name')->label('Client')->searchable()->url(fn (Contract $r) => ClientResource::getUrl('view', ['record' => $r->user_id])),
             TextColumn::make('pet_name')->label('Animal')->searchable()->description(fn (Contract $r) => $r->tier_label),
             TextColumn::make('price_monthly')->label('Lunar')->suffix(' lei')->description(fn (Contract $r) => $r->discount_percent ? 'reducere '.$r->discount_percent.'%' : null),
