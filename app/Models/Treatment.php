@@ -7,17 +7,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Treatment extends Model
 {
-    protected $guarded = ["id"];
+    protected $guarded = ['id'];
 
     protected function casts(): array
     {
-        return ["price_standard" => "decimal:2", "principal_used" => "decimal:2", "bonus_used" => "decimal:2",
-            "bonus_blocked" => "boolean", "deleted_at" => "datetime", "restored_at" => "datetime"];
+        return ['price_standard' => 'decimal:2', 'principal_used' => 'decimal:2', 'bonus_used' => 'decimal:2',
+            'bonus_blocked' => 'boolean', 'deleted_at' => 'datetime', 'restored_at' => 'datetime', 'performed_on' => 'date'];
     }
 
     public function client(): BelongsTo
     {
-        return $this->belongsTo(User::class, "user_id");
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     public function pet(): BelongsTo

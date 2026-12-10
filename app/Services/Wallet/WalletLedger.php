@@ -3,12 +3,14 @@
 namespace App\Services\Wallet;
 
 use App\Enums\BalanceType;
+use App\Enums\Permission;
 use App\Models\Pet;
 use App\Models\Treatment;
 use App\Models\User;
 use App\Models\WalletTransaction;
 use App\Services\Notifications\Notifier;
 use App\Support\Audit;
+use Carbon\CarbonInterface;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -214,33 +216,57 @@ class WalletLedger
     }
 
     /** Serviciu inclus in abonament: consuma doar puncte de abonament (handle_add_treatment). */
-    public function consumeSubscriptionService(User $user, string $name, int $points, User $actor, ?Pet $pet = null, float $unitPrice = 0, string $notes = ''): Treatment
+    /**
+     * Scade din punctele de abonament un serviciu inclus. $performedOn este ziua in care s-a facut serviciul, cand se
+     * trece mai tarziu (nu in viitor); registrul pastreaza momentul real al inregistrarii.
+     * Cu $exceptionReason se inregistreaza un produs sau o exceptie (de exemplu, o deparazitare pe care clinica
+     * accepta s-o scada din puncte), cu valoarea in puncte pusa de angajat: doar cine poate face ajustari de sold,
+     * cu motiv scris, vizibil in istoric, in jurnal si in notificarea catre client.
+     */
+    public function consumeSubscriptionService(User $user, string $name, int $points, User $actor, ?Pet $pet = null, float $unitPrice = 0, string $notes = '',
+        ?CarbonInterface $performedOn = null, ?string $exceptionReason = null): Treatment
     {
         $name = trim($name);
+        $exceptionReason = trim((string) $exceptionReason);
+        $exception = $exceptionReason !== '';
         if ($name === '' || $points <= 0) {
             throw new DomainException('Date tratament incomplete.');
         }
-        if (str_contains(mb_strtolower(Str::ascii($name)), 'deparazit')) {
-            throw new DomainException('Deparazitările sunt contra cost și nu sunt incluse în abonament.');
+        if ($performedOn && $performedOn->copy()->startOfDay()->gt(now()->startOfDay())) {
+            throw new DomainException('Data serviciului nu poate fi în viitor.');
+        }
+        if ($exception && ! $actor->can(Permission::WALLET_ADJUST)) {
+            throw new DomainException('Produsele și excepțiile din puncte le pot înregistra doar cei care pot face ajustări de sold.');
+        }
+        if (! $exception && str_contains(mb_strtolower(Str::ascii($name)), 'deparazit')) {
+            throw new DomainException('Deparazitările nu sunt incluse în abonament. Dacă totuși se scad din puncte, alege „Produs sau excepție” și scrie motivul.');
         }
 
-        return DB::transaction(function () use ($user, $name, $points, $actor, $pet, $unitPrice, $notes) {
+        return DB::transaction(function () use ($user, $name, $points, $actor, $pet, $unitPrice, $notes, $performedOn, $exception, $exceptionReason) {
             if ($this->points($user) < $points) {
                 throw new DomainException('Puncte abonament insuficiente.');
             }
 
+            $date = $performedOn?->toDateString();
             $treatment = Treatment::create([
                 'user_id' => $user->id, 'pet_id' => $pet?->id, 'pet_name' => $pet?->name, 'name' => $name,
                 'price_standard' => $unitPrice, 'points_used' => $points, 'payment_category' => 'subscription',
-                'notes' => $notes ?: null, 'actor_id' => $actor->id,
+                'notes' => $notes ?: null, 'actor_id' => $actor->id, 'performed_on' => $date,
+                'exception_reason' => $exception ? $exceptionReason : null,
             ]);
 
+            $when = $date ? 'Efectuat la '.$performedOn->format('d.m.Y').' | ' : '';
+            $why = $exception ? ' | Produs sau excepție aprobată de '.$actor->name.': '.$exceptionReason : '';
             $this->record($user, 'treatment_consume', BalanceType::Subscription, 0, -$points,
-                trim(($pet ? 'Animal: '.$pet->name.' | ' : '').$name), 'treatment', $treatment->id, $actor, $pet);
+                trim(($pet ? 'Animal: '.$pet->name.' | ' : '').$when.$name.$why), 'treatment', $treatment->id, $actor, $pet);
 
-            Audit::log('treatment.created', $treatment, 'Serviciu inclus în abonament: '.$name, null, ['points' => $points], $user->id);
-            $this->notifier->client($user, 'Serviciu utilizat din abonament',
-                'Serviciu: <strong>'.e($name).'</strong>.<br>Puncte: <strong>'.$points.'</strong>.', 'treatment', $treatment->id);
+            Audit::log($exception ? 'treatment.exception' : 'treatment.created', $treatment,
+                ($exception ? 'Produs sau excepție scăzută din punctele de abonament: ' : 'Serviciu inclus în abonament: ').$name,
+                null, array_filter(['points' => $points, 'performed_on' => $date, 'reason' => $exception ? $exceptionReason : null]), $user->id);
+            $this->notifier->client($user, $exception ? 'Puncte de abonament folosite' : 'Serviciu utilizat din abonament',
+                ($exception ? 'Produs sau serviciu: ' : 'Serviciu: ').'<strong>'.e($name).'</strong>.'
+                .($date ? '<br>Data: <strong>'.$performedOn->format('d.m.Y').'</strong>.' : '')
+                .'<br>Puncte: <strong>'.$points.'</strong>.', 'treatment', $treatment->id);
 
             return $treatment;
         });

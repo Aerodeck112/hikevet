@@ -1,5 +1,21 @@
 # Jurnal de modificări
 
+## 0.8.7 – 10.12.2026
+
+### Produse și excepții din punctele de abonament, cu data serviciului
+- „Serviciu din abonament” are o variantă nouă, „Produs sau excepție (puncte stabilite de tine)”: denumirea și
+  numărul de puncte le scrie angajatul, iar motivul este obligatoriu. Așa se poate scădea din puncte, de exemplu,
+  o deparazitare sau un produs pe care clinica acceptă să-l treacă pe abonament. Ca serviciu inclus,
+  deparazitarea rămâne refuzată (contractul spune că nu e inclusă).
+- Varianta o au doar cei care pot face ajustări de sold (medicii și administratorii). Recepția înregistrează în
+  continuare doar serviciile incluse.
+- Data serviciului: un serviciu făcut într-o zi anterioară (de exemplu, unul rămas din noiembrie) se trece cu ziua
+  în care s-a făcut; data nu poate fi în viitor. Registrul de solduri nu se datează retroactiv: istoricul arată
+  „Efectuat la …, trecut la …”, iar contul clientului arată ziua serviciului.
+- Excepțiile apar în istoricul clientului cu motivul și numele celui care le-a aprobat, în jurnalul de audit
+  („treatment.exception”), iar clientul primește notificare cu denumirea, data și punctele. Ștergerea cu
+  restituirea punctelor funcționează ca la orice serviciu din abonament.
+
 ## 0.8.6 – 10.12.2026
 
 ### Servicii noi: fizioterapie și recuperare

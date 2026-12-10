@@ -22,6 +22,7 @@ use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -29,6 +30,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Carbon;
 use Throwable;
 
 /** Fisa clientului: abonament, animale, tratamente, Wallet, notite si jurnal, cu operatiunile personalului. */
@@ -107,7 +109,13 @@ class ViewClient extends ViewRecord
                 ->schema([
                     Select::make('pet_id')->label('Animal')->options(fn () => $this->petOptions())->required()->live()
                         ->default(fn () => $this->record->activePets()->count() === 1 ? $this->record->activePets()->value('id') : null),
-                    Select::make('service')->label('Serviciu din catalog')->live()
+                    Radio::make('kind')->label('Ce înregistrezi')->default('service')->live()->inline()
+                        ->options(['service' => 'Serviciu inclus', 'extra' => 'Produs sau excepție (puncte stabilite de tine)'])
+                        ->visible(fn () => $this->can(Permission::WALLET_ADJUST))
+                        ->helperText(fn (callable $get) => $get('kind') === 'extra'
+                            ? 'De exemplu, o deparazitare pe care clinica acceptă s-o scadă din puncte, deși nu e inclusă în abonament. Scrie denumirea, punctele și motivul; clientul primește notificare.'
+                            : null),
+                    Select::make('service')->label('Serviciu din catalog')->live()->visible(fn (callable $get) => $get('kind') !== 'extra')
                         ->options(fn (callable $get) => $this->catalogFor($get('pet_id')))
                         ->afterStateUpdated(function ($state, callable $set, callable $get) {
                             $row = $this->catalogRows($get('pet_id'))[$state] ?? null;
@@ -117,12 +125,18 @@ class ViewClient extends ViewRecord
                             }
                         })
                         ->helperText('Lista depinde de specia și categoria de greutate a animalului.'),
-                    TextInput::make('name')->label('Denumire serviciu')->required()->maxLength(190),
+                    TextInput::make('name')->label(fn (callable $get) => $get('kind') === 'extra' ? 'Denumire produs sau serviciu' : 'Denumire serviciu')->required()->maxLength(190),
                     TextInput::make('points')->label('Puncte consumate')->numeric()->minValue(1)->required(),
+                    DatePicker::make('performed_on')->label('Data serviciului')->default(now())->maxDate(now())->required()->native(false)->displayFormat('d.m.Y')
+                        ->helperText('Schimb-o doar dacă serviciul s-a făcut într-o zi anterioară. Istoricul păstrează și ziua în care l-ai trecut.'),
+                    Textarea::make('exception_reason')->label('Motivul excepției')->rows(2)->required()->maxLength(500)
+                        ->visible(fn (callable $get) => $get('kind') === 'extra'),
                     Textarea::make('notes')->label('Observații')->rows(2),
                 ])
                 ->action(fn (array $data) => $this->run(fn () => $ledger->consumeSubscriptionService($this->record, $data['name'], (int) $data['points'], auth()->user(),
-                    $this->record->pets()->find($data['pet_id']), 0, (string) ($data['notes'] ?? '')), 'Serviciul a fost înregistrat')),
+                    $this->record->pets()->find($data['pet_id']), 0, (string) ($data['notes'] ?? ''),
+                    ! empty($data['performed_on']) ? Carbon::parse($data['performed_on']) : null,
+                    ($data['kind'] ?? 'service') === 'extra' ? (string) ($data['exception_reason'] ?? '') : null), 'Serviciul a fost înregistrat')),
 
             ActionGroup::make([
                 Action::make('deposit')->label('Alimentează Wallet')->icon('heroicon-o-banknotes')->modalSubmitActionLabel('Alimentează')
@@ -331,7 +345,7 @@ class ViewClient extends ViewRecord
                 'notes' => $canNotes,
             ],
             'period' => $this->pointsPeriod($ledger),
-            'renewalDays' => \App\Services\Subscriptions\SubscriptionActivation::RENEWAL_WINDOW_DAYS,
+            'renewalDays' => SubscriptionActivation::RENEWAL_WINDOW_DAYS,
         ];
     }
 
@@ -352,7 +366,7 @@ class ViewClient extends ViewRecord
         $used = max(0, $received - $remaining);
         $base = max($received, $remaining, 1);
 
-        return ['since' => \Illuminate\Support\Carbon::parse($since), 'received' => $received, 'used' => $used, 'remaining' => $remaining,
+        return ['since' => Carbon::parse($since), 'received' => $received, 'used' => $used, 'remaining' => $remaining,
             'percent' => (int) round(max(0, min(100, $remaining / $base * 100)))];
     }
 

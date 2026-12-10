@@ -81,7 +81,8 @@
                 <li>Alegi animalul și serviciul din catalog. Punctele se completează singure după categoria animalului.</li>
                 <li>Apeși <strong>Înregistrează serviciul</strong>. Punctele scad, operațiunea apare în „Activitate”, iar clientul primește o notificare.</li>
             </ol>
-            <p class="gd-warn">Deparazitările nu sunt incluse în abonament: platforma le refuză. Ele se plătesc separat, inclusiv din Wallet.</p>
+            <p class="gd-warn">Deparazitările nu sunt incluse în abonament: ca serviciu inclus, platforma le refuză. Ele se plătesc separat, inclusiv din Wallet. Dacă totuși clinica acceptă să scadă o deparazitare sau un produs din puncte, medicul sau administratorul alege „Produs sau excepție”, pune punctele și scrie motivul; clientul primește notificare.</p>
+            <p>Dacă serviciul s-a făcut în altă zi decât cea în care îl treci (de exemplu, unul rămas de luna trecută), alege data serviciului. Istoricul arată ambele date: când s-a făcut și când a fost trecut.</p>
         </section>
 
         <section id="prelungire">

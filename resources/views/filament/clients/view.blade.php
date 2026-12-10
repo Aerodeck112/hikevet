@@ -237,7 +237,8 @@
                     <span class="cf-feed-ico cf-feed-ico--{{ $t->payment_category }}" aria-hidden="true">{{ ['subscription' => 'P', 'service' => 'S', 'product' => 'R'][$t->payment_category] ?? '•' }}</span>
                     <div class="cf-feed-main">
                         <p><strong>{{ $t->name }}</strong>{{ $t->pet_name ? ' · '.$t->pet_name : '' }}</p>
-                        <p class="hv-muted">{{ $t->created_at->format('d.m.Y H:i') }} · {{ ['subscription' => 'din abonament', 'service' => 'serviciu din Wallet', 'product' => 'produs din Wallet'][$t->payment_category] ?? $t->payment_category }}{{ $t->notes ? ' · '.$t->notes : '' }}</p>
+                        <p class="hv-muted">@if ($t->performed_on && ! $t->performed_on->isSameDay($t->created_at))Efectuat la {{ $t->performed_on->format('d.m.Y') }}, trecut la {{ $t->created_at->format('d.m.Y H:i') }}@else{{ $t->created_at->format('d.m.Y H:i') }}@endif · {{ $t->exception_reason ? 'din abonament, produs sau excepție' : (['subscription' => 'din abonament', 'service' => 'serviciu din Wallet', 'product' => 'produs din Wallet'][$t->payment_category] ?? $t->payment_category) }}{{ $t->notes ? ' · '.$t->notes : '' }}</p>
+                        @if ($t->exception_reason)<p class="hv-muted">Motiv: {{ $t->exception_reason }}</p>@endif
                         @if ($t->isDeleted())<p class="cf-deleted">Șters: {{ $t->delete_reason }} (soldul a fost restituit)</p>@endif
                     </div>
                     <div class="cf-feed-amount">

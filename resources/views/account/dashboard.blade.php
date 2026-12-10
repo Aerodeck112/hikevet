@@ -155,7 +155,7 @@
                     @foreach ($treatments->take(4) as $t)
                         <li>
                             <span class="acc-feed-dot acc-feed-dot--{{ $t->payment_category }}" aria-hidden="true"></span>
-                            <span><span><strong>{{ $t->name }}</strong>{{ $t->pet_name ? ' · '.$t->pet_name : '' }}</span><small>{{ $t->created_at->format('d.m.Y') }}</small></span>
+                            <span><span><strong>{{ $t->name }}</strong>{{ $t->pet_name ? ' · '.$t->pet_name : '' }}</span><small>{{ ($t->performed_on ?? $t->created_at)->format('d.m.Y') }}</small></span>
                             <b>{{ $t->payment_category === 'subscription' ? __('−:points puncte', ['points' => $t->points_used]) : __('−:amount lei', ['amount' => $money((float) $t->principal_used + (float) $t->bonus_used)]) }}</b>
                         </li>
                     @endforeach
@@ -200,7 +200,7 @@
                         </div>
                         @if (($petServices[$pet->id] ?? collect())->isNotEmpty())
                             <ul class="acc-mini">
-                                @foreach ($petServices[$pet->id]->take(3) as $t)<li><span>{{ $t->name }}</span><small>{{ $t->created_at->format('d.m.Y') }}</small></li>@endforeach
+                                @foreach ($petServices[$pet->id]->take(3) as $t)<li><span>{{ $t->name }}</span><small>{{ ($t->performed_on ?? $t->created_at)->format('d.m.Y') }}</small></li>@endforeach
                             </ul>
                         @endif
                         <footer>
