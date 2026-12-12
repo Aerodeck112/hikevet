@@ -84,7 +84,7 @@ class AppointmentResource extends Resource
         return $table->defaultSort('starts_at')->modifyQueryUsing(fn (Builder $query) => $query->with(['doctor', 'service']))->columns([
             TextColumn::make('starts_at')->label('Când')->sortable()
                 ->formatStateUsing(fn (Appointment $r) => static::needsTime($r) ? $r->starts_at->translatedFormat('D, d.m.Y') : $r->starts_at->translatedFormat('D, d.m.Y H:i'))
-                ->description(fn (Appointment $r) => static::needsTime($r) ? 'Preferă: '.BookingService::periodLabel($r->preferred_period) : 'până la '.$r->ends_at->format('H:i')),
+                ->description(fn (Appointment $r) => static::needsTime($r) ? 'Preferă: '.BookingService::periodLabel($r->preferred_period, $r->starts_at, $r->ends_at) : 'până la '.$r->ends_at->format('H:i')),
             TextColumn::make('doctor.name')->label('Medic')->placeholder('Oricare'),
             TextColumn::make('client_name')->label('Client')->searchable()->description(fn (Appointment $r) => $r->client_phone),
             TextColumn::make('pet_name')->label('Animal')->description(fn (Appointment $r) => $r->service?->name),
@@ -103,7 +103,7 @@ class AppointmentResource extends Resource
             Action::make('schedule')->label('Stabilește ora și confirmă')->icon('heroicon-o-clock')->color('success')
                 ->visible(fn (Appointment $r) => $r->status === AppointmentStatus::Requested && static::needsTime($r))
                 ->modalHeading(fn (Appointment $r) => 'Cererea '.$r->code.': '.$r->client_name.($r->pet_name ? ', '.$r->pet_name : ''))
-                ->modalDescription(fn (Appointment $r) => 'Preferă '.$r->starts_at->translatedFormat('l, d.m.Y').', '.BookingService::periodLabel($r->preferred_period).'. Telefon: '.$r->client_phone)
+                ->modalDescription(fn (Appointment $r) => 'Preferă '.$r->starts_at->translatedFormat('l, d.m.Y').', '.BookingService::periodLabel($r->preferred_period, $r->starts_at, $r->ends_at).'. Telefon: '.$r->client_phone)
                 ->fillForm(fn (Appointment $r) => ['team_member_id' => $r->team_member_id, 'starts_at' => $r->starts_at, 'duration_minutes' => $r->service?->duration_minutes ?: 30])
                 ->schema([
                     Select::make('team_member_id')->label('Medic')->options(fn () => TeamMember::query()->where('is_published', true)->orderBy('sort')->pluck('name', 'id'))->required(),

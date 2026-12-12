@@ -39,7 +39,9 @@ class PageController extends Controller
     public function show(Request $request, Seo $seo, string $slug)
     {
         if ($service = Service::published()->where('slug', $slug)->first()) {
-            $seo->page($service->seo_title ?: $service->name, $service->seo_description ?: $service->excerpt, $service->image)
+            // Orasul in titlul paginii („Ecografie, Târgu Mureș – HiKeVet”): asa cauta oamenii pe Google.
+            $title = $service->seo_title ?: __(':service, :city', ['service' => $service->name, 'city' => __((string) \App\Support\Settings::get('clinic.city'))]);
+            $seo->page($title, $service->seo_description ?: $service->excerpt, $service->image)
                 ->crumbs([[__('Acasă'), '/'], [__('Servicii'), '/servicii/'], [$service->name, $service->path()]])
                 ->schema(['@type' => 'MedicalProcedure', 'name' => $service->name, 'description' => $service->excerpt, 'url' => Seo::canonicalUrl($service->path())]);
 

@@ -47,6 +47,8 @@ class ClinicSettings extends Page implements HasForms
         'name' => 'clinic.name', 'legal_name' => 'clinic.legal_name', 'tagline' => 'clinic.tagline', 'phone' => 'clinic.phone', 'email' => 'clinic.email',
         'address' => 'clinic.address', 'city' => 'clinic.city', 'maps_query' => 'clinic.maps_query', 'review_url' => 'clinic.review_url',
         'instagram' => 'clinic.instagram', 'facebook' => 'clinic.facebook', 'tiktok' => 'clinic.tiktok', 'hours' => 'clinic.hours',
+        'closed_on_holidays' => 'clinic.closed_on_holidays', 'closed_dates' => 'clinic.closed_dates', 'parking' => 'clinic.parking',
+        'google_rating' => 'clinic.google_rating', 'callback_promise' => 'booking.callback_promise',
         'booking_mode' => 'booking.mode', 'digitail_url' => 'booking.digitail_url',
         'mail_from' => 'mail.from_address', 'mail_from_name' => 'mail.from_name', 'mail_reply_to' => 'mail.reply_to',
         'clinic_recipients' => 'mail.clinic_recipients', 'booking_notify' => 'booking.notify_emails', 'sterilization_recipients' => 'mail.sterilization_recipients',
@@ -84,8 +86,22 @@ class ClinicSettings extends Page implements HasForms
                 TextInput::make('city')->label('Localitate')->required()->maxLength(80),
                 TextInput::make('maps_query')->label('Căutare pentru harta Google')->maxLength(200)->columnSpanFull(),
                 TagsInput::make('hours')->label('Program')->placeholder('Mo-Fr 09:00-18:00')->columnSpanFull()
-                    ->helperText('Format schema.org, câte un interval: Mo-Fr 09:00-18:00, Sa 09:00-13:00. Gol = programul nu este publicat în datele structurate.'),
+                    ->helperText('Format schema.org, câte un interval: Mo-Fr 09:00-18:00, Sa 09:00-13:00. Zilele care nu apar sunt închise. Programul apare pe site (prima pagină, Contact, subsol) și formularul de programare oferă doar zilele și intervalele din el. Gol = nu se afișează și formularul acceptă orice zi.'),
+                Toggle::make('closed_on_holidays')->label('Închis în zilele libere legale')->columnSpanFull()
+                    ->helperText(fn () => 'Formularul de programare nu mai oferă aceste zile. Următoarele: '.self::nextHolidays().'.'),
+                TagsInput::make('closed_dates')->label('Alte zile închise (concediu, program de sărbători)')->placeholder('2026-12-24..2026-12-27')->columnSpanFull()
+                    ->nestedRecursiveRules(['regex:/^\d{4}-\d{2}-\d{2}(\.\.\d{4}-\d{2}-\d{2})?$/'])
+                    ->helperText('O zi (2026-12-31) sau o perioadă (2026-12-24..2026-12-27). În aceste zile formularul de programare nu primește cereri. Zilele trecute pot fi șterse oricând.'),
             ]),
+            Section::make('Lângă butoanele de programare')->columns(3)
+                ->description('Răspunsurile la ce verifică un client nou înainte să se programeze. Se afișează pe prima pagină, pe Contact și pe pagina de programare doar cele completate. Treceți doar ce puteți respecta.')
+                ->schema([
+                    TextInput::make('parking')->label('Parcare')->placeholder('Parcare gratuită')->maxLength(60),
+                    TextInput::make('google_rating')->label('Nota pe Google')->placeholder('4,8')->maxLength(4)->regex('/^[1-5]([,.][0-9])?$/')
+                        ->helperText('Actualizați-o când se schimbă.'),
+                    TextInput::make('callback_promise')->label('În cât timp sunați înapoi')->placeholder('Te sunăm în cel mult 2 ore lucrătoare')->maxLength(90)
+                        ->helperText('Apare și deasupra butonului „Trimite cererea” și după trimitere.'),
+                ]),
             Section::make('Rețele sociale')->columns(2)->collapsed()->schema([
                 TextInput::make('instagram')->label('Instagram')->url(), TextInput::make('facebook')->label('Facebook')->url(),
                 TextInput::make('tiktok')->label('TikTok')->url(), TextInput::make('review_url')->label('Link recenzii Google')->url(),
@@ -153,6 +169,12 @@ class ClinicSettings extends Page implements HasForms
             if (in_array($field, ['expiry_notice_days', 'code_ttl_hours', 'max_attempts'], true)) {
                 $value = (int) $value;
             }
+            if ($field === 'closed_on_holidays') {
+                $value = (bool) $value;
+            }
+            if (in_array($field, ['parking', 'google_rating', 'callback_promise'], true)) {
+                $value = trim((string) $value);
+            }
             if ($field === 'campaign_active') {
                 $value = (bool) $value;
                 if ($value === CampaignMailer::active()) {
@@ -184,6 +206,17 @@ class ClinicSettings extends Page implements HasForms
             Audit::log('settings.updated', null, 'Setări modificate: '.implode(', ', $changed));
         }
         Notification::make()->title('Setările au fost salvate')->success()->send();
+    }
+
+    /** Urmatoarele 4 zile libere legale, pentru textul de ajutor. */
+    private static function nextHolidays(): string
+    {
+        $today = now()->toDateString();
+        $year = (int) now()->format('Y');
+        $list = collect(\App\Support\ClinicHours::legalHolidays($year) + \App\Support\ClinicHours::legalHolidays($year + 1))
+            ->filter(fn ($name, $date) => $date >= $today)->take(4);
+
+        return $list->map(fn ($name, $date) => \Carbon\Carbon::parse($date)->format('d.m').' '.$name)->implode(', ');
     }
 
     protected function getHeaderActions(): array

@@ -81,6 +81,7 @@ class AppServiceProvider extends ServiceProvider
                 'review_url' => Settings::get('clinic.review_url'), 'booking_url' => Booking::url(),
                 'gtm_id' => Settings::get('marketing.gtm_id'), 'ga4_id' => Settings::get('marketing.ga4_id'),
                 'verification' => Settings::get('marketing.search_console_verification'),
+                ...self::pageFlags(),
             ];
             request()->attributes->set('hv.clinic', $clinic);
             $view->with('clinic', $clinic);
@@ -93,5 +94,21 @@ class AppServiceProvider extends ServiceProvider
         View::composer(['layouts.bare', 'tablet.*'], function ($view) {
             $view->with('kiosk', app(\App\Services\Tablet\TabletHub::class)->device(request()) !== null);
         });
+    }
+
+    /** Legaturi din subsol care apar doar cand pagina are continut: turul 3D (cu adresa de inserare) si politica publicata. */
+    private static function pageFlags(): array
+    {
+        try {
+            $pages = \App\Models\Page::query()->whereIn('slug', ['tur-3d', 'politica-de-confidentialitate'])->get()->keyBy('slug');
+        } catch (\Throwable) {
+            return ['tour' => false, 'privacy' => false];
+        }
+        $tour = $pages->get('tur-3d');
+
+        return [
+            'tour' => (bool) ($tour?->isPublished() && filled($tour->blocks['embed_url'] ?? null)),
+            'privacy' => (bool) $pages->get('politica-de-confidentialitate')?->isPublished(),
+        ];
     }
 }

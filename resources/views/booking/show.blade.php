@@ -4,7 +4,7 @@
 @php
     $status = $appointment->status->value;
     $flexible = $appointment->preferred_period && $status === 'requested';
-    $period = \App\Services\Booking\BookingService::periodLabel($appointment->preferred_period);
+    $period = \App\Services\Booking\BookingService::periodLabel($appointment->preferred_period, $appointment->starts_at, $appointment->ends_at);
     $fresh = (bool) session('status');
     $cat = $appointment->pet_species === 'Pisică';
     $lines = match (true) {
@@ -16,6 +16,10 @@
 @endphp
 @include('site._head', ['title' => $status === 'requested' ? __('Am primit cererea ta') : __('Programarea ta'), 'buddy' => ['kind' => $cat ? 'cat' : 'dog', 'pose' => $cat ? 'sit' : 'peek', 'say' => $lines]])
 <section class="bk-done" style="padding-bottom: var(--section)">
+    @if ($fresh)
+        {{-- Masurare: cererea a fost chiar inregistrata (nu doar apasat butonul). --}}
+        <script>window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: 'booking_submitted', booking_type: @js($flexible ? 'request' : 'exact') });</script>
+    @endif
     @if ($fresh)<div class="paw-burst" aria-hidden="true">@for ($i = 0; $i < 14; $i++)<i style="--i: {{ $i }}"></i>@endfor</div>@endif
     <div class="wrap bk-done-grid">
         <div class="bk-step">
@@ -40,11 +44,11 @@
             <div class="bk-next">
                 <h2>{{ __('Ce urmează') }}</h2>
                 <ol>
-                    <li class="done"><strong>{{ __('Am primit cererea.') }}</strong> {{ $appointment->client_email ? __('Ți-am trimis și un email cu detaliile, la :email.', ['email' => $appointment->client_email]) : __('Ți-am trimis și un email cu detaliile.') }}</li>
-                    <li>{!! __('<strong>Te contactăm</strong> în programul clinicii, la :phone, ca să stabilim ora exactă.', ['phone' => e($appointment->client_phone)]) !!}</li>
-                    <li>{!! __('<strong>Primești confirmarea</strong> pe email. Abia atunci programarea este fixată.') !!}</li>
+                    <li class="done"><strong>{{ __('Am primit cererea.') }}</strong> {{ $appointment->client_email ? __('Ți-am trimis și un email cu detaliile, la :email.', ['email' => $appointment->client_email]) : __('Păstrează linkul acestei pagini: aici vezi oricând starea cererii.') }}</li>
+                    <li>{!! __('<strong>Te contactăm</strong> în programul clinicii, la :phone, ca să stabilim ora exactă.', ['phone' => e($appointment->client_phone)]) !!} @if ($promise = trim((string) \App\Support\Settings::get('booking.callback_promise')))<strong>{{ $promise }}.</strong>@endif</li>
+                    <li>{!! $appointment->client_email ? __('<strong>Primești confirmarea</strong> pe email. Abia atunci programarea este fixată.') : __('<strong>Primești confirmarea</strong> la telefon. Abia atunci programarea este fixată.') !!}</li>
                 </ol>
-                <p class="bk-urgent">{!! __('E o urgență? Nu aștepta: sună-ne la :phone.', ['phone' => '<a href="tel:'.e(preg_replace('/[^0-9+]/', '', $clinic['phone'])).'">'.e($clinic['phone']).'</a>']) !!}</p>
+                <p class="bk-urgent">{!! __('E o urgență? Nu aștepta: sună-ne la :phone.', ['phone' => '<a href="tel:'.e(preg_replace('/[^0-9+]/', '', $clinic['phone'])).'" data-track="phone_click">'.e($clinic['phone']).'</a>']) !!}</p>
             </div>
         @endif
     </div>

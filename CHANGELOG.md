@@ -1,5 +1,39 @@
 # Jurnal de modificări
 
+## 0.8.8 – 12.12.2026
+
+### Remedieri din auditul site-ului (ce se putea face din cod)
+- **Formularul de programare respectă programul clinicii.** Programul din Setări clinică (de exemplu
+  `Mo-Fr 09:00-19:00`, `Sa 09:00-14:00`) decide ce zile și intervale se pot alege: zilele care nu apar în program
+  sunt marcate „închis” și nu se pot selecta, iar intervalele se taie la ora de închidere (sâmbăta, în exemplu,
+  rămân doar „Dimineața” 09:00–12:00 și „La prânz” 12:00–14:00). Serverul verifică la fel, deci nu mai ajung
+  cereri pentru duminică sau pentru seara de sâmbătă. Fără program completat, formularul rămâne ca înainte.
+- **Zile închise**: în Setări clinică se poate bifa „Închis în zilele libere legale” (inclusiv Paștele și Rusaliile
+  ortodoxe, 6 și 7 ianuarie) și se pot trece zile sau perioade închise (`2026-12-24..2026-12-27`). Implicit
+  bifa e oprită: clinica decide.
+- **Emailul devine opțional** la programare; telefonul ajunge. Fără email, pagina de după trimitere spune că
+  confirmarea vine la telefon și că linkul paginii arată starea cererii.
+- **„Consult video (Video Vet)”** apare în lista de servicii din formular, iar butonul de pe pagina Video Vet
+  îl preselectează. Cererea ajunge la recepție cu mențiunea în observații.
+- **Informațiile pe care le caută un client nou**, lângă butoanele de programare (prima pagină, Contact, pagina
+  de programare): deschis azi și până la ce oră, nota Google, parcarea și în cât timp sunați înapoi. Ultimele trei
+  apar doar dacă le completează clinica în Setări clinică, secțiunea „Lângă butoanele de programare”.
+  Promisiunea de a suna înapoi apare și deasupra butonului „Trimite cererea” și după trimitere.
+- **Programul complet** apare pe pagina Contact (cu ancora `#program`) și în subsol.
+- **Titluri**: pe prima pagină, sub „Clinica HiKeVet” apare orașul; titlul paginilor de servicii include orașul
+  („Ecografie, Târgu Mureș – HiKeVet”), dacă serviciul nu are un titlu SEO propriu.
+- **Jocul cu Hiko duce la o vizită**: de la a doua recompensă apare un link discret de programare, iar după a
+  cincea un buton „Programează o vizită”. Clicurile se măsoară separat (`hiko_booking_click`).
+- **Măsurare**: după o cerere înregistrată se trimite evenimentul `booking_submitted` (pe lângă apăsarea
+  butonului). Statisticile pornesc când se completează ID-ul Google Analytics în Setări marketing.
+- **Subsol**: „Tur 3D” apare doar când pagina are adresa turului și e publicată (nu mai arată vizitatorilor textul
+  de administrare). „Politica de confidențialitate” apare automat când pagina e publicată.
+- **Accesibilitate**: numărul de urgență de pe pagina de programare are contrast 5,6:1 (era 3,7:1); linkurile din
+  firul de navigare sunt mai ușor de atins pe telefon.
+- Asistentul de chat folosește programul din Setări și știe că formularul oferă doar intervalele din program.
+- `docs/DATE_PERSONALE_PENTRU_AVOCAT.md`: inventarul datelor personale pe care le prelucrează site-ul, ca punct de
+  plecare pentru politica de confidențialitate. Textul politicii îl redactează avocatul.
+
 ## 0.8.7 – 10.12.2026
 
 ### Produse și excepții din punctele de abonament, cu data serviciului

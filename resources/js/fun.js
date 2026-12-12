@@ -72,7 +72,18 @@ function initTreats() {
     const key = 'hv-treats-' + new Date().toISOString().slice(0, 10);
     const counter = button.querySelector('[data-treat-count]');
     let count = Number(localStorage.getItem(key) || 0);
-    const render = () => { if (counter) counter.textContent = count ? t(':count azi', { count }) : ''; };
+    const cta = document.querySelector('[data-treat-cta]');
+    const render = () => {
+        if (counter) counter.textContent = count ? t(':count azi', { count }) : '';
+        // Jocul duce spre o vizita: link discret de la a doua recompensa, buton adevarat dupa a cincea.
+        if (cta) {
+            cta.hidden = count < 2;
+            const big = count >= 5;
+            cta.classList.toggle('treat-cta--big', big);
+            cta.querySelector('[data-treat-cta-small]').hidden = big;
+            cta.querySelector('[data-treat-cta-big]').hidden = !big;
+        }
+    };
     render();
     const lines = [t('Mmm! Mulțumesc!'), t('Încă una? Te rog!'), t('Ultima, promit!'), t('Bine, ultima-ultima.'), t('Gata! Medicul zice că ajunge. Sănătate întâi!')];
 
@@ -83,12 +94,13 @@ function initTreats() {
         }
         count++;
         localStorage.setItem(key, String(count));
-        render();
+        if (counter) counter.textContent = t(':count azi', { count });
         const done = () => {
             dog.classList.remove('is-chomping');
             void dog.offsetWidth;
             dog.classList.add('is-chomping');
             woof(dog, lines[Math.min(count, lines.length) - 1]);
+            render();
             if (count === 5) button.disabled = true;
         };
         if (reduced()) return done();

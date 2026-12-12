@@ -6,7 +6,7 @@
     <div class="wrap split">
         <div>
             <div class="prose">{!! $page->body !!}</div>
-            <p style="margin-top:1.5rem"><a class="btn btn-primary" href="{{ \App\Support\Booking::isExternal() ? ($b['booking_url'] ?? $clinic['booking_url']) : $clinic['booking_url'] }}" data-track="booking_click">{{ __('Programează un consult video') }}</a></p>
+            <p style="margin-top:1.5rem"><a class="btn btn-primary" href="{{ \App\Support\Booking::isExternal() ? ($b['booking_url'] ?? $clinic['booking_url']) : site_url('/programare/?serviciu=video') }}" data-track="booking_click">{{ __('Programează un consult video') }}</a></p>
         </div>
         <div class="split-media split-media--capsule"><x-img :src="$b['image'] ?? ''" :alt="__('Câine lângă un laptop, în timpul unui consult video')" eager /></div>
     </div>

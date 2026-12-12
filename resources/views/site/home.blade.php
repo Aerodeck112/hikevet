@@ -8,13 +8,19 @@
             <div class="perch-cat">@include('partials.mascot-cat')</div>
             <div class="bubble">
                 @include('partials.bubble-shape')
-                <h1 class="display">{!! __('<span>Clinica</span> <span>HiKeVet</span>') !!}</h1>
+                <h1 class="display">{!! __('<span>Clinica</span> <span>HiKeVet</span>') !!}<span class="h1-city">{{ __($clinic['city']) }}</span></h1>
                 <p>{{ $b['wall_lead'] ?? __('Clinică veterinară în Târgu Mureș: consultații, ecografie, chirurgie și spitalizare separată pentru câini și pisici.') }}</p>
                 <div class="bubble-actions">
                     <a class="btn btn-primary" href="{{ $clinic['booking_url'] }}" data-track="booking_click">{{ __('Programează o vizită') }}</a>
                     <a class="btn btn-ghost" href="{{ site_url('/abonamente/') }}">{{ __('Vezi abonamentele') }}</a>
                 </div>
+                <x-clinic-facts class="clinic-facts--dark" />
                 <button class="treat-btn" type="button" data-treat aria-label="{{ __('Dă-i o recompensă lui Hiko') }}"><span aria-hidden="true">🦴</span> {{ __('Recompensă pentru Hiko') }} <small data-treat-count></small></button>
+                {{-- Dupa a doua recompensa, Hiko propune o programare; dupa a cincea, linkul devine buton. --}}
+                <a class="treat-cta" href="{{ \App\Support\Booking::isExternal() ? $clinic['booking_url'] : site_url('/programare/?de-la=hiko') }}" data-treat-cta data-track="hiko_booking_click" hidden>
+                    <span data-treat-cta-small>{{ __('Mersi! Programezi și pentru al tău un control?') }}</span>
+                    <span data-treat-cta-big hidden>{{ __('Programează o vizită') }}</span>
+                </a>
                 <button class="peek-dog" type="button" aria-label="{{ __('Hiko, câinele HiKeVet: apasă și latră') }}">
                     @include('partials.mascot-dog')
                     <span class="woof" aria-live="polite"></span>

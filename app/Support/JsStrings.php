@@ -38,6 +38,8 @@ class JsStrings
         'După-amiaza e cea mai bună tură.',
         'Seara e liniște în clinică.',
         'Perfect!',
+        'În ziua aleasă clinica este închisă (:reason). Alege altă zi.',
+        'În ziua asta stau acasă. Alegem alta?',
         'Completează numele animăluțului și bifează acordul.',
         'Alege specia și sexul.',
         'Selectează o dată de naștere validă și rasa (sau scrie rasa).',

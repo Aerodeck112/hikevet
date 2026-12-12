@@ -3,18 +3,20 @@
 @section('content')
 @include('site._head', ['title' => __('Cerere de programare'), 'lead' => __('Spune-ne cine vine, pentru ce și când îți convine. Te sunăm sau îți scriem ca să confirmăm ora exactă.')])
 @php
+    $promise = trim((string) \App\Support\Settings::get('booking.callback_promise'));
     $doctorList = $doctors->map(fn ($d) => ['id' => $d->id, 'name' => $d->name, 'exact' => $d->schedules_count > 0])->values();
-    $serviceList = $services->map(fn ($s) => ['id' => $s->id, 'name' => $s->name])->values();
+    $serviceList = $services->map(fn ($s) => ['id' => $s->id, 'name' => $s->name])->values()->push(['id' => 'video', 'name' => __('Consult video (Video Vet)')]);
     $periodList = collect($periods)->map(fn ($p, $k) => ['key' => $k, 'label' => __($p[0]), 'from' => $p[1], 'to' => $p[2]])->values();
 @endphp
 <section style="padding-bottom: var(--section)">
     <div class="wrap">
         @if ($preview)<p class="notice notice--warn">{{ __('Previzualizare pentru personal: în Setări, programările sunt trimise momentan la Digitail.') }}</p>@endif
         @if (session('error'))<p class="notice notice--error" role="alert">{{ session('error') }}</p>@endif
+        <x-clinic-facts class="clinic-facts--booking" />
 
         <form class="bk" method="post" action="{{ site_url('/programare') }}" novalidate @submit="sending = true"
-              x-data="bookingForm({ services: @js($serviceList), doctors: @js($doctorList), periods: @js($periodList), slotsUrl: @js(site_url('/programare/intervale')),
-                                    old: @js(['service' => old('service_id', $preselect), 'doctor' => old('team_member_id'), 'date' => old('date'), 'time' => old('time'), 'period' => old('preferred_period'), 'pet' => old('pet_name', request()->string('animal')->limit(60)->toString() ?: null), 'species' => old('pet_species', in_array(request('specie'), ['Câine', 'Pisică', 'Altă specie'], true) ? request('specie') : null)]) })">
+              x-data="bookingForm({ services: @js($serviceList), doctors: @js($doctorList), periods: @js($periodList), calendar: @js($calendar), slotsUrl: @js(site_url('/programare/intervale')),
+                                    old: @js(['service' => old('service_id', $video ? 'video' : $preselect), 'doctor' => old('team_member_id'), 'date' => old('date'), 'time' => old('time'), 'period' => old('preferred_period'), 'pet' => old('pet_name', request()->string('animal')->limit(60)->toString() ?: null), 'species' => old('pet_species', in_array(request('specie'), ['Câine', 'Pisică', 'Altă specie'], true) ? request('specie') : null)]) })">
             @csrf
             <div class="hp" aria-hidden="true"><label>{{ __('Nu completa') }} <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 
@@ -47,6 +49,7 @@
                         <label for="b-service">{{ __('Serviciu') }}</label>
                         <select id="b-service" name="service_id" x-model="service" @change="serviceChanged()">
                             <option value="">{{ __('Consultație / nu știu încă') }}</option>
+                            <option value="video">{{ __('Consult video (Video Vet)') }}</option>
                             @foreach ($services->groupBy(fn ($s) => $s->category?->name ?? __('Alte servicii')) as $group => $items)
                                 <optgroup label="{{ $group }}">
                                     @foreach ($items as $s)<option value="{{ $s->id }}">{{ $s->name }}</option>@endforeach
@@ -68,9 +71,9 @@
                     <span class="label" id="b-day-l">{{ __('Ziua') }}</span>
                     <div class="bk-days" role="radiogroup" aria-labelledby="b-day-l">
                         <template x-for="d in days" :key="d.value">
-                            <label class="bk-day" :class="{ on: date === d.value }">
-                                <input type="radio" name="date_pick" :value="d.value" x-model="date" @change="dateChanged()">
-                                <small x-text="d.top"></small><strong x-text="d.num"></strong><small x-text="d.month"></small>
+                            <label class="bk-day" :class="{ on: date === d.value, off: d.closed }" :title="d.closed || ''">
+                                <input type="radio" name="date_pick" :value="d.value" x-model="date" @change="dateChanged()" :disabled="!!d.closed">
+                                <small x-text="d.top"></small><strong x-text="d.num"></strong><small x-text="d.closed ? @js(__('închis')) : d.month"></small>
                             </label>
                         </template>
                         <label class="bk-day bk-day--other" :class="{ on: date && !days.some(d => d.value === date) }">
@@ -80,11 +83,12 @@
                         </label>
                     </div>
                     <input type="hidden" name="date" :value="date">
+                    <p class="error" x-show="closedPick" x-cloak x-text="closedPick" role="alert"></p>
                     @error('date')<span class="error">{{ $message }}</span>@enderror
 
                     <span class="label" id="b-period-l" style="margin-top:1.25rem">{{ __('Intervalul') }}</span>
                     <div class="bk-periods" role="radiogroup" aria-labelledby="b-period-l">
-                        <template x-for="p in periods" :key="p.key">
+                        <template x-for="p in dayPeriods" :key="p.key">
                             <label class="bk-period" :class="{ on: period === p.key, off: periodPassed(p) }">
                                 <input type="radio" name="preferred_period" :value="p.key" x-model="period" @change="periodChanged(p)" :disabled="periodPassed(p)">
                                 <strong x-text="p.label"></strong><small x-text="p.from + '–' + p.to"></small>
@@ -118,7 +122,7 @@
                         <div class="field"><label for="b-name">{{ __('Nume și prenume') }}</label><input id="b-name" name="client_name" value="{{ old('client_name', auth()->user()?->name) }}" autocomplete="name" required>@error('client_name')<span class="error">{{ $message }}</span>@enderror</div>
                         <div class="field"><label for="b-phone">{{ __('Telefon') }}</label><input id="b-phone" type="tel" name="client_phone" value="{{ old('client_phone', auth()->user()?->phone) }}" autocomplete="tel" required>@error('client_phone')<span class="error">{{ $message }}</span>@enderror</div>
                     </div>
-                    <div class="field"><label for="b-email">{{ __('Email') }}</label><input id="b-email" type="email" name="client_email" value="{{ old('client_email', auth()->user()?->email) }}" autocomplete="email" required>@error('client_email')<span class="error">{{ $message }}</span>@enderror</div>
+                    <div class="field"><label for="b-email">{{ __('Email (opțional)') }}</label><input id="b-email" type="email" name="client_email" value="{{ old('client_email', auth()->user()?->email) }}" autocomplete="email" aria-describedby="b-email-h"><span class="hint" id="b-email-h">{{ __('Pentru confirmare ajunge telefonul. Cu email primești și detaliile în scris.') }}</span>@error('client_email')<span class="error">{{ $message }}</span>@enderror</div>
                     <label class="check"><input type="checkbox" name="consent" value="1" required><span>{!! __('Sunt de acord ca HiKeVet să folosească aceste date pentru programare. Detalii în <a href=":url">politica de confidențialitate</a>.', ['url' => e(site_url('/politica-de-confidentialitate/'))]) !!}</span></label>
                     @error('consent')<p class="form-error">{{ $message }}</p>@enderror
                 </fieldset>
@@ -139,6 +143,7 @@
                         <div><dt>{{ __('Ora') }}</dt><dd x-text="timeLabel"></dd></div>
                         <div><dt>{{ __('Medic') }}</dt><dd x-text="doctorName"></dd></div>
                     </dl>
+                    @if ($promise)<p class="bk-promise">{{ $promise }}.</p>@endif
                     <button class="btn btn-primary bk-send" type="submit" data-track="booking_complete" :disabled="sending">{{ __('Trimite cererea') }}</button>
                     <p class="bk-fine">{{ __('Nu este încă o programare confirmată. Te contactăm în programul clinicii ca să stabilim ora exactă.') }}</p>
                 </div>

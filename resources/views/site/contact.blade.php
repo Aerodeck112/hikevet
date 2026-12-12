@@ -11,6 +11,16 @@
                 <li><x-hv-icon name="mail" /> <a href="mailto:{{ $clinic['email'] }}">{{ $clinic['email'] }}</a></li>
                 @if ($clinic['instagram'])<li><x-hv-icon name="heart" /> <a href="{{ $clinic['instagram'] }}" rel="noopener">{{ __(':account pe Instagram', ['account' => 'clinica_veterinara_hikevet']) }}</a></li>@endif
             </ul>
+            @if ($hoursLines = \App\Support\ClinicHours::lines())
+                <div class="hours-box" id="program">
+                    <h2 class="h-sm">{{ __('Program') }}</h2>
+                    <dl class="hours-list">
+                        @foreach ($hoursLines as $line)<div><dt>{{ $line['days'] }}</dt><dd>{{ $line['time'] }}</dd></div>@endforeach
+                    </dl>
+                    @if (\App\Support\Settings::get('clinic.closed_on_holidays'))<p class="hint">{{ __('În zilele libere legale clinica este închisă.') }}</p>@endif
+                </div>
+            @endif
+            <x-clinic-facts />
             <p><a class="btn btn-primary" href="{{ $clinic['booking_url'] }}" data-track="booking_click">{{ __('Programează-te') }}</a></p>
             <div class="split-media" style="margin-top:2rem;aspect-ratio:4/3">
                 <iframe src="https://maps.google.com/maps?q={{ urlencode(\App\Support\Settings::get('clinic.maps_query')) }}&t=m&z=15&output=embed" title="{{ __('Harta: :address', ['address' => $clinic['address'].', '.$clinic['city']]) }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="width:100%;height:100%;border:0"></iframe>

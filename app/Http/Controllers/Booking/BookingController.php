@@ -10,6 +10,7 @@ use App\Models\TeamMember;
 use App\Services\Booking\BookingService;
 use App\Services\Seo\Seo;
 use App\Support\Booking;
+use App\Support\ClinicHours;
 use Carbon\CarbonImmutable;
 use DomainException;
 use Illuminate\Http\Request;
@@ -31,7 +32,8 @@ class BookingController extends Controller
             'doctors' => TeamMember::query()->where('is_published', true)
                 ->where(fn ($q) => $q->whereHas('schedules')->orWhere('role_title', 'like', '%medic%')->orWhere('name', 'like', 'Dr%'))
                 ->orderBy('sort')->withCount('schedules')->get(['id', 'name', 'role_title']),
-            'periods' => BookingService::PERIODS]);
+            'periods' => BookingService::PERIODS, 'calendar' => ClinicHours::calendar(BookingService::MAX_DAYS_AHEAD),
+            'video' => $request->query('serviciu') === 'video']);
     }
 
     public function slots(Request $request, BookingService $booking)
@@ -53,6 +55,12 @@ class BookingController extends Controller
             return redirect()->away(site_url('/programare/'))->with('error', __('Cererea nu a putut fi trimisă.'));
         }
 
+        // „Consult video” nu e un serviciu din lista: cererea pleaca fara serviciu, cu mentiunea in observatii.
+        $video = $request->input('service_id') === 'video';
+        if ($video) {
+            $request->merge(['service_id' => null]);
+        }
+
         $data = $request->validate([
             'service_id' => ['nullable', 'integer', Rule::exists('services', 'id')->where('is_published', true)],
             'team_member_id' => ['nullable', 'integer', Rule::exists('team_members', 'id')->where('is_published', true)],
@@ -60,7 +68,7 @@ class BookingController extends Controller
             'time' => ['nullable', 'date_format:H:i', 'required_without:preferred_period'],
             'preferred_period' => ['nullable', Rule::in(array_keys(BookingService::PERIODS)), 'required_without:time'],
             'client_name' => ['required', 'string', 'min:3', 'max:120'], 'client_phone' => ['required', 'string', 'min:6', 'max:30'],
-            'client_email' => ['required', 'email:rfc', 'max:190'], 'pet_name' => ['required', 'string', 'max:80'],
+            'client_email' => ['nullable', 'email:rfc', 'max:190'], 'pet_name' => ['required', 'string', 'max:80'],
             'pet_species' => ['required', Rule::in(['Câine', 'Pisică', 'Altă specie'])], 'notes' => ['nullable', 'string', 'max:1000'],
             'consent' => ['accepted'],
         ], [
@@ -71,6 +79,13 @@ class BookingController extends Controller
             'service_id' => __('serviciul'), 'team_member_id' => __('medicul'), 'date' => __('ziua'), 'time' => __('ora'), 'preferred_period' => __('intervalul'),
             'client_name' => __('numele'), 'client_phone' => __('telefonul'), 'client_email' => __('emailul'), 'pet_name' => __('numele animalului'), 'pet_species' => __('specia'),
         ]);
+
+        if (($closed = ClinicHours::closedReason(CarbonImmutable::parse($data['date']))) !== null) {
+            return back()->withInput()->withErrors(['date' => __('În ziua aleasă clinica este închisă (:reason). Alege altă zi.', ['reason' => mb_strtolower($closed)])]);
+        }
+        if ($video) {
+            $data['notes'] = mb_substr(trim('Consult video (Video Vet). '.($data['notes'] ?? '')), 0, 1000);
+        }
 
         $base = $data + ['consent_processing' => true, 'user_id' => $request->user()?->id];
         try {

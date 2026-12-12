@@ -4,9 +4,10 @@ import { t, intl } from './i18n';
 const fmt = (date, options) => new Intl.DateTimeFormat(intl(), options).format(date);
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-export function bookingForm({ services, doctors, periods, slotsUrl, old }) {
+export function bookingForm({ services, doctors, periods, calendar = {}, slotsUrl, old }) {
     return {
-        services, doctors, periods,
+        services, doctors, periods, calendar,
+        closedPick: '',
         service: old.service ? String(old.service) : '',
         doctor: old.doctor ? String(old.doctor) : '',
         date: old.date || '',
@@ -25,9 +26,16 @@ export function bookingForm({ services, doctors, periods, slotsUrl, old }) {
             const today = new Date();
             for (let i = 0; i < 8; i++) {
                 const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
-                out.push({ value: iso(d), top: i === 0 ? t('Azi') : i === 1 ? t('Mâine') : fmt(d, { weekday: 'short' }).replace('.', ''), num: d.getDate(), month: fmt(d, { month: 'short' }).replace('.', '') });
+                const value = iso(d);
+                out.push({ value, closed: this.calendar[value]?.closed || '', top: i === 0 ? t('Azi') : i === 1 ? t('Mâine') : fmt(d, { weekday: 'short' }).replace('.', ''), num: d.getDate(), month: fmt(d, { month: 'short' }).replace('.', '') });
             }
             return out;
+        },
+        // Intervalele zilei alese, taiate dupa programul clinicii (sambata doar dimineata si pana la inchidere).
+        get dayPeriods() {
+            const day = this.date && this.calendar[this.date];
+            if (!day) return this.periods;
+            return this.periods.filter((p) => day.periods[p.key]).map((p) => ({ ...p, from: day.periods[p.key][0], to: day.periods[p.key][1] }));
         },
         get serviceName() {
             return this.services.find((s) => String(s.id) === this.service)?.name || t('Consultație');
@@ -48,7 +56,7 @@ export function bookingForm({ services, doctors, periods, slotsUrl, old }) {
         },
         get timeLabel() {
             if (this.time) return t('ora :time', { time: this.time });
-            const p = this.periods.find((x) => x.key === this.period);
+            const p = this.dayPeriods.find((x) => x.key === this.period);
             return p ? `${p.label}, ${p.from}–${p.to}` : '–';
         },
         periodPassed(p) {
@@ -80,7 +88,17 @@ export function bookingForm({ services, doctors, periods, slotsUrl, old }) {
         },
         dateChanged() {
             this.time = '';
-            if (this.period && this.periods.some((p) => p.key === this.period && this.periodPassed(p))) this.period = '';
+            this.closedPick = '';
+            const closed = this.date && this.calendar[this.date]?.closed;
+            if (closed) {
+                this.closedPick = t('În ziua aleasă clinica este închisă (:reason). Alege altă zi.', { reason: closed.toLowerCase() });
+                this.date = '';
+                this.period = '';
+                this.say(t('În ziua asta stau acasă. Alegem alta?'));
+                this.slots = [];
+                return;
+            }
+            if (this.period && !this.dayPeriods.some((p) => p.key === this.period && !this.periodPassed(p))) this.period = '';
             this.say(t(':day. Îmi notez în calendar!', { day: this.dayLabel }));
             this.loadSlots();
         },

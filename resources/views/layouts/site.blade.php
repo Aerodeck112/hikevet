@@ -84,6 +84,9 @@
                     <li>{{ $clinic['address'] }}<br>{{ __($clinic['city']) }}</li>
                     <li><a href="tel:{{ preg_replace('/[^0-9+]/', '', $clinic['phone']) }}" data-track="phone_click">{{ $clinic['phone'] }}</a></li>
                     <li><a href="mailto:{{ $clinic['email'] }}">{{ $clinic['email'] }}</a></li>
+                    @foreach (\App\Support\ClinicHours::lines() as $line)
+                        <li class="footer-hours">{{ $line['days'] }}: {{ $line['time'] }}</li>
+                    @endforeach
                 </ul>
             </div>
             <div>
@@ -92,7 +95,7 @@
                     <li><a href="{{ site_url('/abonamente/') }}">{{ __('Abonamente') }}</a></li>
                     <li><a href="{{ site_url('/servicii/') }}">{{ __('Servicii') }}</a></li>
                     <li><a href="{{ site_url('/video-vet/') }}">Video Vet</a></li>
-                    <li><a href="{{ site_url('/tur-3d/') }}">{{ __('Tur 3D') }}</a></li>
+                    @if ($clinic['tour'])<li><a href="{{ site_url('/tur-3d/') }}">{{ __('Tur 3D') }}</a></li>@endif
                     <li><a href="{{ site_url('/acces-cont/') }}">{{ __('Cont client') }}</a></li>
                 </ul>
             </div>
@@ -102,6 +105,7 @@
                     <li><a href="{{ site_url('/termeni-si-conditii-abonamente/') }}">{{ __('Termeni și condiții abonamente') }}</a></li>
                     <li><a href="{{ site_url('/contract-abonament/') }}">{{ __('Contract abonament') }}</a></li>
                     <li><a href="{{ site_url('/ghid-proprietar/') }}">{{ __('Ghidul proprietarului') }}</a></li>
+                    @if ($clinic['privacy'])<li><a href="{{ site_url('/politica-de-confidentialitate/') }}">{{ __('Politica de confidențialitate') }}</a></li>@endif
                     @if ($clinic['instagram'])<li><a href="{{ $clinic['instagram'] }}" rel="noopener">Instagram</a></li>@endif
                     @if ($clinic['review_url'])<li><a href="{{ $clinic['review_url'] }}" rel="noopener">{{ __('Lasă o recenzie pe Google') }}</a></li>@endif
                 </ul>

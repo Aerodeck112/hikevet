@@ -11,7 +11,9 @@ use App\Models\TeamMember;
 use App\Services\Notifications\Notifier;
 use App\Support\Audit;
 use App\Support\Settings;
+use App\Support\ClinicHours;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use DomainException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -37,12 +39,16 @@ class BookingService
         'seara' => ['Seara', '18:00', '20:00'],
     ];
 
-    public static function periodLabel(?string $key): ?string
+    /** „La prânz (12:00–14:00)”: cu orele cererii (taiate dupa programul zilei), daca le avem. */
+    public static function periodLabel(?string $key, ?CarbonInterface $start = null, ?CarbonInterface $end = null): ?string
     {
         if (! $key || ! isset(self::PERIODS[$key])) {
             return null;
         }
         [$label, $from, $to] = self::PERIODS[$key];
+        if ($start && $end) {
+            [$from, $to] = [$start->format('H:i'), $end->format('H:i')];
+        }
 
         return __($label).' ('.$from.'–'.$to.')';
     }
@@ -104,6 +110,9 @@ class BookingService
             throw new DomainException(__('Ora aleasă nu este validă.'));
         }
         if (! $byStaff) {
+            if (($closed = ClinicHours::closedReason($start)) !== null) {
+                throw new DomainException(__('În ziua aleasă clinica este închisă (:reason). Alege altă zi.', ['reason' => mb_strtolower($closed)]));
+            }
             if ($start->gt(CarbonImmutable::now()->addDays(self::MAX_DAYS_AHEAD))) {
                 throw new DomainException(__('Programările se pot face cu cel mult :days de zile înainte.', ['days' => self::MAX_DAYS_AHEAD]));
             }
@@ -144,11 +153,17 @@ class BookingService
      */
     public function request(array $data): Appointment
     {
-        $period = self::PERIODS[$data['preferred_period']] ?? throw new DomainException(__('Alege intervalul care îți convine.'));
+        isset(self::PERIODS[$data['preferred_period'] ?? '']) || throw new DomainException(__('Alege intervalul care îți convine.'));
         $day = CarbonImmutable::parse($data['date'])->startOfDay();
         if ($day->lt(CarbonImmutable::today()) || $day->gt(CarbonImmutable::today()->addDays(self::MAX_DAYS_AHEAD))) {
             throw new DomainException(__('Alege o zi din următoarele :days de zile.', ['days' => self::MAX_DAYS_AHEAD]));
         }
+        // Programul clinicii decide ce intervale exista in ziua aleasa (si cat de lungi sunt).
+        if (($closed = ClinicHours::closedReason($day)) !== null) {
+            throw new DomainException(__('În ziua aleasă clinica este închisă (:reason). Alege altă zi.', ['reason' => mb_strtolower($closed)]));
+        }
+        $period = ClinicHours::periods($day)[$data['preferred_period']]
+            ?? throw new DomainException(__('Intervalul ales nu este în programul clinicii din acea zi. Alege alt interval.'));
         $start = $day->setTimeFromTimeString($period[1]);
         if ($day->isToday() && $day->setTimeFromTimeString($period[2])->lte(CarbonImmutable::now()->addMinutes(30))) {
             throw new DomainException(__('Intervalul ales a trecut deja pentru azi. Alege alt interval sau altă zi.'));
@@ -163,7 +178,7 @@ class BookingService
                 'pet_name' => $data['pet_name'] ?? null, 'pet_species' => $data['pet_species'] ?? null, 'notes' => $data['notes'] ?? null,
                 'consent_processing' => (bool) ($data['consent_processing'] ?? false), 'manage_token' => Str::random(48),
             ]);
-            Audit::log('appointment.created', $appointment, 'Cerere de programare '.$appointment->code.' pentru '.$day->format('d.m.Y').', '.\App\Support\Locales::asDefault(fn () => self::periodLabel($data['preferred_period'])));
+            Audit::log('appointment.created', $appointment, 'Cerere de programare '.$appointment->code.' pentru '.$day->format('d.m.Y').', '.\App\Support\Locales::asDefault(fn () => self::periodLabel($data['preferred_period'], $start, $day->setTimeFromTimeString($period[2]))));
             DB::afterCommit(fn () => $this->notify($appointment, 'created'));
 
             return $appointment;
@@ -235,7 +250,7 @@ class BookingService
     {
         $appointment->loadMissing(['doctor', 'service']);
         $flexible = $appointment->preferred_period && $appointment->status === AppointmentStatus::Requested;
-        $when = $appointment->starts_at->format('d.m.Y').', '.($flexible ? self::periodLabel($appointment->preferred_period).' (interval preferat)' : 'ora '.$appointment->starts_at->format('H:i'));
+        $when = $appointment->starts_at->format('d.m.Y').', '.($flexible ? self::periodLabel($appointment->preferred_period, $appointment->starts_at, $appointment->ends_at).' (interval preferat)' : 'ora '.$appointment->starts_at->format('H:i'));
         $details = '<p><strong>Data:</strong> '.$when.'<br><strong>Medic:</strong> '.e($appointment->doctor?->name ?? 'oricare medic disponibil')
             .($appointment->service ? '<br><strong>Serviciu:</strong> '.e($appointment->service->name) : '')
             .($appointment->pet_name ? '<br><strong>Pacient:</strong> '.e($appointment->pet_name) : '').'</p>';

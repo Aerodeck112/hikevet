@@ -23,6 +23,13 @@ class Settings
         'clinic.facebook' => '',
         'clinic.tiktok' => '',
         'clinic.hours' => [],
+        // Zilele inchise: zilele libere legale (bifat din Setari) si zile/perioade trecute de clinica („2026-12-24..2027-01-07”).
+        'clinic.closed_on_holidays' => false,
+        'clinic.closed_dates' => [],
+        // Informatii scurte afisate langa butoanele de programare; goale = nu se afiseaza (le completeaza clinica).
+        'clinic.parking' => '',
+        'clinic.google_rating' => '',
+        'booking.callback_promise' => '',
         'assistant.enabled' => false,
         'assistant.model' => 'claude-opus-5-5',
         'assistant.effort' => 'medium',

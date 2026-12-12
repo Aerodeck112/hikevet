@@ -39,7 +39,10 @@ class Knowledge
         $url = fn (string $path) => rtrim(site_url($path), '/').'/';
         $parts = [];
 
-        $hours = array_values(array_filter((array) Settings::get('clinic.hours', [])));
+        $hours = array_map(fn ($l) => $l['days'].': '.$l['time'], \App\Support\Locales::asDefault(fn () => \App\Support\ClinicHours::lines()));
+        if ($hours && Settings::get('clinic.closed_on_holidays')) {
+            $hours[] = 'În zilele libere legale clinica este închisă';
+        }
         $parts[] = "## Clinica\n".implode("\n", array_filter([
             'Nume: '.Settings::get('clinic.name'),
             'Adresă: '.Settings::get('clinic.address').', '.Settings::get('clinic.city'),
@@ -47,11 +50,14 @@ class Knowledge
             'Email: '.Settings::get('clinic.email'),
             $hours ? 'Program: '.implode('; ', $hours) : 'Program: nu este publicat pe site; pentru program exact clientul sună la clinică.',
             'Descriere: '.Settings::get('clinic.tagline'),
+            filled(Settings::get('clinic.parking')) ? 'Parcare: '.Settings::get('clinic.parking') : null,
+            filled(Settings::get('booking.callback_promise')) ? 'După o cerere de programare: '.Settings::get('booking.callback_promise') : null,
         ]));
 
         $parts[] = "## Programări\n"
             .'Programările se fac pe site, la '.$url('/programare').', ca cerere: clientul alege ziua și intervalul preferat '
-            .'('.implode(', ', array_map(fn ($p) => $p[0].' '.$p[1].'–'.$p[2], BookingService::PERIODS)).'), '
+            .'('.implode(', ', array_map(fn ($p) => $p[0].' '.$p[1].'–'.$p[2], BookingService::PERIODS))
+            .($hours ? '; formularul oferă doar zilele și intervalele din programul clinicii, tăiate la ora de închidere' : '').'), '
             .'iar clinica îl sună sau îi scrie ca să confirme ora exactă. Programarea este fixă doar după confirmare. '
             .'Urgențele nu așteaptă formularul: se sună imediat la '.Settings::get('clinic.phone').'.';
 
