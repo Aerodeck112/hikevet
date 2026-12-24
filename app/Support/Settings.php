@@ -26,6 +26,13 @@ class Settings
         // Zilele inchise: zilele libere legale (bifat din Setari) si zile/perioade trecute de clinica („2026-12-24..2027-01-07”).
         'clinic.closed_on_holidays' => false,
         'clinic.closed_dates' => [],
+        // Program special pe zile („2026-12-24 10:00-16:00”, „2027-01-06..2027-01-07 13:00-19:00”); are prioritate fata de zilele inchise.
+        'clinic.special_hours' => [],
+        // Pop-up-ul cu programul de sarbatori: perioada din lista; dupa ultima zi dispare singur.
+        'notice.enabled' => false,
+        'notice.title' => '',
+        'notice.from' => '',
+        'notice.until' => '',
         // Informatii scurte afisate langa butoanele de programare; goale = nu se afiseaza (le completeaza clinica).
         'clinic.parking' => '',
         'clinic.google_rating' => '',

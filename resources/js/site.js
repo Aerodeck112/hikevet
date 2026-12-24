@@ -50,6 +50,20 @@ Alpine.data('consent', () => ({
     },
 }));
 
+// Pop-up-ul cu programul de sarbatori: o singura data pe vizitator pentru fiecare versiune a programului.
+Alpine.data('hvNotice', (key) => ({
+    open: false,
+    init() {
+        let seen = null;
+        try { seen = localStorage.getItem('hv-notice'); } catch (e) { /* fara stocare: il aratam */ }
+        if (seen !== key) setTimeout(() => { this.open = true; }, 900);
+    },
+    close() {
+        this.open = false;
+        try { localStorage.setItem('hv-notice', key); } catch (e) { /* nimic */ }
+    },
+}));
+
 // Evenimente de conversie: un singur push per actiune, fara duplicate.
 document.addEventListener('click', (event) => {
     const el = event.target.closest('[data-track]');

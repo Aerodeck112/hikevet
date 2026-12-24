@@ -49,6 +49,9 @@ class Knowledge
             'Telefon: '.Settings::get('clinic.phone'),
             'Email: '.Settings::get('clinic.email'),
             $hours ? 'Program: '.implode('; ', $hours) : 'Program: nu este publicat pe site; pentru program exact clientul sună la clinică.',
+            ($notice = \App\Support\Locales::asDefault(fn () => \App\Support\ClinicHours::notice()))
+                ? $notice['title'].' ('.$notice['period'].'): '.implode('; ', array_map(fn ($r) => trim($r['days'].' '.$r['dates']).': '.$r['label'], $notice['rows']))
+                : null,
             'Descriere: '.Settings::get('clinic.tagline'),
             filled(Settings::get('clinic.parking')) ? 'Parcare: '.Settings::get('clinic.parking') : null,
             filled(Settings::get('booking.callback_promise')) ? 'După o cerere de programare: '.Settings::get('booking.callback_promise') : null,

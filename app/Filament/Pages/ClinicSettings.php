@@ -10,6 +10,7 @@ use App\Support\Audit;
 use App\Support\Settings;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
@@ -47,7 +48,8 @@ class ClinicSettings extends Page implements HasForms
         'name' => 'clinic.name', 'legal_name' => 'clinic.legal_name', 'tagline' => 'clinic.tagline', 'phone' => 'clinic.phone', 'email' => 'clinic.email',
         'address' => 'clinic.address', 'city' => 'clinic.city', 'maps_query' => 'clinic.maps_query', 'review_url' => 'clinic.review_url',
         'instagram' => 'clinic.instagram', 'facebook' => 'clinic.facebook', 'tiktok' => 'clinic.tiktok', 'hours' => 'clinic.hours',
-        'closed_on_holidays' => 'clinic.closed_on_holidays', 'closed_dates' => 'clinic.closed_dates', 'parking' => 'clinic.parking',
+        'closed_on_holidays' => 'clinic.closed_on_holidays', 'closed_dates' => 'clinic.closed_dates', 'special_hours' => 'clinic.special_hours',
+        'notice_enabled' => 'notice.enabled', 'notice_title' => 'notice.title', 'notice_from' => 'notice.from', 'notice_until' => 'notice.until', 'parking' => 'clinic.parking',
         'google_rating' => 'clinic.google_rating', 'callback_promise' => 'booking.callback_promise',
         'booking_mode' => 'booking.mode', 'digitail_url' => 'booking.digitail_url',
         'mail_from' => 'mail.from_address', 'mail_from_name' => 'mail.from_name', 'mail_reply_to' => 'mail.reply_to',
@@ -67,6 +69,10 @@ class ClinicSettings extends Page implements HasForms
         // Campania: daca listele nu au fost inca setate, se afiseaza valorile din pluginul vechi (cele folosite oricum).
         $state['campaign_active'] = CampaignMailer::active();
         $state['stripe_enabled'] = (bool) Settings::get('payments.stripe_enabled', false);
+        if (array_key_exists('notice_from', static::MAP)) {
+            $state['notice_from'] = ($state['notice_from'] ?? null) ?: null;
+            $state['notice_until'] = ($state['notice_until'] ?? null) ?: null;
+        }
         $state['campaign_doctors'] = CaseFields::staffList('doctori');
         $state['campaign_assistants'] = CaseFields::staffList('asistenti');
         $state['campaign_copy'] = CampaignMailer::copyAddresses();
@@ -92,7 +98,23 @@ class ClinicSettings extends Page implements HasForms
                 TagsInput::make('closed_dates')->label('Alte zile închise (concediu, program de sărbători)')->placeholder('2026-12-24..2026-12-27')->columnSpanFull()
                     ->nestedRecursiveRules(['regex:/^\d{4}-\d{2}-\d{2}(\.\.\d{4}-\d{2}-\d{2})?$/'])
                     ->helperText('O zi (2026-12-31) sau o perioadă (2026-12-24..2026-12-27). În aceste zile formularul de programare nu primește cereri. Zilele trecute pot fi șterse oricând.'),
+                TagsInput::make('special_hours')->label('Program special (zile cu alt program)')->placeholder('2026-12-24 10:00-16:00')->columnSpanFull()
+                    ->nestedRecursiveRules(['regex:/^\d{4}-\d{2}-\d{2}(\.\.\d{4}-\d{2}-\d{2})? \d{1,2}:\d{2}-\d{1,2}:\d{2}$/'])
+                    ->helperText('O zi sau o perioadă, apoi intervalul: 2026-12-24 10:00-16:00 sau 2027-01-06..2027-01-07 13:00-19:00. Are prioritate față de zilele închise și zilele libere legale: în aceste zile site-ul și formularul de programare folosesc intervalul de aici.'),
             ]),
+            Section::make('Pop-up cu programul de sărbători')->columns(3)
+                ->description('Apare pe site o singură dată pentru fiecare vizitator, cu Hiko și Raza. Lista se face singură din Program special, Alte zile închise și zilele libere legale dintre cele două date. Zilele trecute nu se mai arată, iar după ultima zi pop-up-ul dispare singur.')
+                ->schema([
+                    Toggle::make('notice_enabled')->label('Arată pop-up-ul pe site')->columnSpanFull(),
+                    TextInput::make('notice_title')->label('Titlu')->placeholder('Programul de sărbători')->maxLength(60),
+                    DatePicker::make('notice_from')->label('Lista începe cu')->requiredIf('notice_enabled', true),
+                    DatePicker::make('notice_until')->label('Ultima zi din listă')->afterOrEqual('notice_from')->requiredIf('notice_enabled', true)
+                        ->helperText('Ziua de după apare la final: „Din … program normal”.'),
+                    Placeholder::make('notice_preview')->label('Cum arată acum (după salvare)')->columnSpanFull()
+                        ->content(fn () => ($n = \App\Support\ClinicHours::notice())
+                            ? collect($n['rows'])->map(fn ($r) => trim($r['days'].' '.$r['dates']).': '.$r['label'])->implode(' · ')
+                            : 'Pop-up-ul nu apare acum (oprit, fără date sau perioada a trecut).'),
+                ]),
             Section::make('Lângă butoanele de programare')->columns(3)
                 ->description('Răspunsurile la ce verifică un client nou înainte să se programeze. Se afișează pe prima pagină, pe Contact și pe pagina de programare doar cele completate. Treceți doar ce puteți respecta.')
                 ->schema([
@@ -169,7 +191,13 @@ class ClinicSettings extends Page implements HasForms
             if (in_array($field, ['expiry_notice_days', 'code_ttl_hours', 'max_attempts'], true)) {
                 $value = (int) $value;
             }
-            if ($field === 'closed_on_holidays') {
+            if (in_array($field, ['notice_from', 'notice_until'], true)) {
+                $value = $value ? \Carbon\Carbon::parse($value)->format('Y-m-d') : '';
+            }
+            if ($field === 'notice_title') {
+                $value = trim((string) $value);
+            }
+            if (in_array($field, ['closed_on_holidays', 'notice_enabled'], true)) {
                 $value = (bool) $value;
             }
             if (in_array($field, ['parking', 'google_rating', 'callback_promise'], true)) {

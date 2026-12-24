@@ -8,7 +8,8 @@ use Carbon\CarbonInterface;
 
 /**
  * Programul clinicii, asa cum e scris in Setari clinica (format schema.org: „Mo-Fr 09:00-19:00”, „Sa 09:00-14:00”),
- * plus zilele inchise: zilele libere legale (daca e bifat) si zilele trecute de clinica (concedii, sarbatori).
+ * plus zilele inchise: zilele libere legale (daca e bifat) si zilele trecute de clinica (concedii, sarbatori),
+ * plus programul special pe zile („2026-12-24 10:00-16:00”), care are prioritate fata de toate celelalte.
  *
  * Cand programul nu e completat, nu presupunem nimic: formularul de programare ramane ca inainte (orice zi, toate intervalele).
  */
@@ -53,10 +54,10 @@ class ClinicHours
     /** De ce e inchis in ziua data: „Sărbătoare legală”, „Închis” sau null daca e deschis (ori programul nu e completat). */
     public static function closedReason(CarbonInterface $day): ?string
     {
-        if (! self::configured()) {
+        $date = $day->format('Y-m-d');
+        if (! self::configured() || isset(self::specialHours()[$date])) {
             return null;
         }
-        $date = $day->format('Y-m-d');
         if (self::closedDates()[$date] ?? false) {
             return __('Închis');
         }
@@ -70,6 +71,10 @@ class ClinicHours
     /** @return list<array{0: string, 1: string}> */
     public static function windows(CarbonInterface $day): array
     {
+        if ($special = self::specialHours()[$day->format('Y-m-d')] ?? null) {
+            return $special;
+        }
+
         return self::closedReason($day) === null ? (self::weekly()[(int) $day->format('N')] ?? []) : [];
     }
 
@@ -81,7 +86,7 @@ class ClinicHours
      */
     public static function periods(CarbonInterface $day): array
     {
-        if (! self::configured()) {
+        if (! self::configured() && ! isset(self::specialHours()[$day->format('Y-m-d')])) {
             return BookingService::PERIODS;
         }
         $out = [];
@@ -202,22 +207,161 @@ class ClinicHours
     {
         $out = [];
         foreach (array_filter((array) Settings::get('clinic.closed_dates', [])) as $entry) {
-            $parts = array_map('trim', explode('..', (string) $entry));
-            try {
-                $from = CarbonImmutable::createFromFormat('!Y-m-d', $parts[0]);
-                $to = isset($parts[1]) ? CarbonImmutable::createFromFormat('!Y-m-d', $parts[1]) : $from;
-            } catch (\Throwable) {
-                continue;
-            }
-            if (! $from || ! $to || $to->lt($from) || $from->diffInDays($to) > 366) {
-                continue;
-            }
-            for ($d = $from; $d->lte($to); $d = $d->addDay()) {
-                $out[$d->format('Y-m-d')] = true;
+            foreach (self::dateRange((string) $entry) as $date) {
+                $out[$date] = true;
             }
         }
 
         return $out;
+    }
+
+    /**
+     * Programul special pe zile din Setari: „2026-12-24 10:00-16:00” sau „2027-01-06..2027-01-07 13:00-19:00”
+     * (mai multe intervale in aceeasi zi = mai multe randuri). Inlocuieste programul saptamanal, zilele inchise si zilele libere legale.
+     *
+     * @return array<string, list<array{0: string, 1: string}>> data => ferestre [de la, pana la]
+     */
+    public static function specialHours(): array
+    {
+        $out = [];
+        foreach (array_filter((array) Settings::get('clinic.special_hours', [])) as $entry) {
+            if (! preg_match('/^\s*(\S+)\s+(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})\s*$/', (string) $entry, $m)) {
+                continue;
+            }
+            [$open, $close] = [self::pad($m[2]), self::pad($m[3])];
+            if ($open >= $close) {
+                continue;
+            }
+            foreach (self::dateRange($m[1]) as $date) {
+                $out[$date][] = [$open, $close];
+            }
+        }
+        foreach ($out as &$windows) {
+            usort($windows, fn ($a, $b) => strcmp($a[0], $b[0]));
+        }
+
+        return $out;
+    }
+
+    /**
+     * Pop-up-ul cu programul de sarbatori de pe site, construit din programul special, zilele inchise si zilele libere legale
+     * dintre „de la” si „pana la” din Setari. Zilele consecutive cu acelasi program sunt grupate; zilele trecute nu se mai arata.
+     * Dupa ultima zi, pop-up-ul dispare singur.
+     *
+     * @return null|array{title: string, period: string, key: string, usual: list<array{days: string, time: string}>,
+     *     rows: list<array{days: string, dates: string, status: string, label: string, today: bool}>}
+     */
+    public static function notice(): ?array
+    {
+        if (! Settings::get('notice.enabled')) {
+            return null;
+        }
+        $from = self::parseDate((string) Settings::get('notice.from'));
+        $until = self::parseDate((string) Settings::get('notice.until'));
+        $today = CarbonImmutable::today();
+        if (! $from || ! $until || $until->lt($from) || $from->diffInDays($until) > 62 || $today->gt($until)) {
+            return null;
+        }
+
+        $special = self::specialHours();
+        $closed = self::closedDates();
+        $holidays = Settings::get('clinic.closed_on_holidays')
+            ? self::legalHolidays((int) $from->format('Y')) + self::legalHolidays((int) $until->format('Y')) : [];
+        $groups = [];
+        for ($d = $from->max($today); $d->lte($until); $d = $d->addDay()) {
+            $date = $d->format('Y-m-d');
+            $time = isset($special[$date]) ? implode(', ', array_map(fn ($w) => $w[0].' – '.$w[1], $special[$date])) : null;
+            $status = $time !== null ? 'special' : (isset($closed[$date]) || isset($holidays[$date]) ? 'closed' : 'normal');
+            $last = count($groups) - 1;
+            if ($last >= 0 && $groups[$last]['status'] === $status && $groups[$last]['time'] === $time) {
+                $groups[$last]['to'] = $d;
+            } else {
+                $groups[] = ['status' => $status, 'time' => $time, 'from' => $d, 'to' => $d];
+            }
+        }
+
+        $rows = array_map(fn ($g) => [
+            'days' => self::dayNames($g['from'], $g['to']),
+            'dates' => self::dateLabel($g['from'], $g['to']),
+            'status' => $g['status'],
+            'label' => match ($g['status']) { 'special' => $g['time'], 'closed' => __('Închis'), default => __('Program normal') },
+            'today' => $today->betweenIncluded($g['from'], $g['to']),
+        ], $groups);
+        $next = $until->addDay();
+        $rows[] = ['days' => __('Din :day', ['day' => self::lowerDay($next)]), 'dates' => self::dateLabel($next, $next),
+            'status' => 'normal', 'label' => __('Program normal'), 'today' => false];
+
+        $title = trim((string) Settings::get('notice.title')) ?: __('Programul de sărbători');
+        $period = self::month($from).($from->format('Y-m') !== $until->format('Y-m') ? ' – '.self::month($until) : '');
+
+        return ['title' => $title, 'period' => $period, 'rows' => $rows, 'usual' => self::lines(),
+            'key' => substr(md5(json_encode([$title, $from->format('Y-m-d'), $until->format('Y-m-d'), $special, array_keys($closed)])), 0, 12)];
+    }
+
+    /** @return list<string> zilele dintr-o data „2026-12-25” sau o perioada „2026-12-24..2027-01-07” (cel mult un an) */
+    private static function dateRange(string $entry): array
+    {
+        $parts = array_map('trim', explode('..', $entry));
+        $from = self::parseDate($parts[0]);
+        $to = isset($parts[1]) ? self::parseDate($parts[1]) : $from;
+        if (! $from || ! $to || $to->lt($from) || $from->diffInDays($to) > 366) {
+            return [];
+        }
+        $out = [];
+        for ($d = $from; $d->lte($to); $d = $d->addDay()) {
+            $out[] = $d->format('Y-m-d');
+        }
+
+        return $out;
+    }
+
+    private static function parseDate(string $value): ?CarbonImmutable
+    {
+        if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+            return null;
+        }
+        try {
+            $date = CarbonImmutable::createFromFormat('!Y-m-d', $value);
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return $date && $date->format('Y-m-d') === $value ? $date : null;
+    }
+
+    /** „Joi” sau „Vineri – Duminică”; nimic pentru perioade de o saptamana sau mai lungi. */
+    private static function dayNames(CarbonImmutable $from, CarbonImmutable $to): string
+    {
+        if ($from->diffInDays($to) >= 6) {
+            return '';
+        }
+        $first = __(self::NAMES[(int) $from->format('N')]);
+
+        return $from->equalTo($to) ? $first : $first.' – '.__(self::NAMES[(int) $to->format('N')]);
+    }
+
+    /** „24 decembrie”, „25 – 27 decembrie”, „31 decembrie – 3 ianuarie”. */
+    private static function dateLabel(CarbonImmutable $from, CarbonImmutable $to): string
+    {
+        $locale = app()->getLocale();
+        $day = fn (CarbonImmutable $d) => $d->locale($locale)->translatedFormat('j F');
+        if ($from->equalTo($to)) {
+            return $day($from);
+        }
+
+        return $from->format('Y-m') === $to->format('Y-m') ? $from->format('j').' – '.$day($to) : $day($from).' – '.$day($to);
+    }
+
+    private static function month(CarbonImmutable $d): string
+    {
+        return $d->locale(app()->getLocale())->translatedFormat('F Y');
+    }
+
+    private static function lowerDay(CarbonImmutable $d): string
+    {
+        $day = __(self::NAMES[(int) $d->format('N')]);
+
+        return app()->getLocale() === 'en' ? $day : mb_strtolower($day);
     }
 
     /** @return list<int> */

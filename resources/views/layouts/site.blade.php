@@ -127,6 +127,7 @@
     </div>
 </footer>
 
+@include('partials.holiday-notice')
 @if (\App\Services\Assistant\Assistant::enabled())@include('partials.assistant')@endif
 {{-- Cuvinte secrete: scrie „miau” sau „ham” pe orice pagina --}}
 <template id="secret-cat"><div class="secret-pop secret-pop--cat" aria-live="polite"><p class="secret-say"></p>@include('partials.mascot-cat')</div></template>

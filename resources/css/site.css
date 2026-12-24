@@ -438,3 +438,37 @@ h1, h2, h3, h4, .display, .h-sm, .lead, .btn { overflow-wrap: break-word; -webki
   .lang-switch { display: none; order: 3; margin: 0.5rem 0 0; }
   .nav.is-open .lang-switch { display: flex; width: max-content; }
 }
+
+/* Pop-up cu programul de sarbatori (Setari clinica) */
+.hv-notice { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 1rem; }
+.hv-notice-backdrop { position: absolute; inset: 0; background: rgb(31 22 56 / 0.55); }
+.hv-notice-box { position: relative; width: min(560px, 100%); max-height: calc(100dvh - 2rem); overflow: auto; background: #fff; border: 3px solid var(--ink); border-radius: var(--radius); box-shadow: 8px 8px 0 var(--ink); padding: 0 1.4rem 1.25rem; }
+.hv-notice-box > h2, .hv-notice-period, .hv-notice-dog, .hv-notice-say { position: relative; z-index: 1; }
+.hv-notice-box::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 9.5rem; background: var(--sun); border-bottom: 3px solid var(--ink); }
+.hv-notice-close { position: absolute; z-index: 2; right: 0.7rem; top: 0.7rem; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 2px solid var(--ink); background: #fff; color: var(--ink); display: grid; place-items: center; cursor: pointer; }
+.hv-notice-close:hover { background: var(--ink); color: #fff; }
+.hv-notice-dog { float: right; width: 7.5rem; margin: 2.6rem 2.6rem -0.5rem 0.5rem; transform: rotate(6deg); }
+.hv-notice-say { display: inline-block; margin: 1.1rem 0 0; background: #fff; border: 2px solid var(--ink); border-radius: 14px; padding: 0.2rem 0.75rem 0.3rem; font-weight: 600; font-size: var(--step--1); color: var(--ink); transform: rotate(-3deg); }
+.hv-notice-box > h2 { font: 700 clamp(1.6rem, 1.3rem + 1.4vw, 2.1rem)/1.02 var(--text); letter-spacing: -0.02em; margin: 0.55rem 0 0.3rem; max-width: 12ch; }
+.hv-notice-period { display: inline-block; margin: 0; background: var(--ink); color: #fff; border-radius: var(--capsule); padding: 0.15rem 0.8rem 0.25rem; font-size: var(--step--1); font-weight: 500; }
+.hv-notice .notice-rows { clear: both; margin-top: 1.4rem; }
+.notice-rows { list-style: none; margin: 0; padding: 0; }
+.notice-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.55rem 0; border-bottom: 2px dashed var(--line); }
+.notice-row:last-child { border-bottom: 0; }
+.notice-row-when { display: flex; flex-direction: column; line-height: 1.2; }
+.notice-row-when small { font-size: var(--step--1); color: var(--body); }
+.notice-row-when em { font-style: normal; font-weight: 700; color: var(--magenta); margin-left: 0.25rem; }
+.notice-row-when b { color: var(--ink); font-weight: 700; }
+.notice-row-hours { flex: none; border-radius: var(--capsule); padding: 0.3rem 0.8rem 0.4rem; font-weight: 700; font-size: var(--step--1); color: #fff; background: var(--turq-deep); white-space: nowrap; }
+.notice-row--special .notice-row-hours { background: var(--cobalt); }
+.notice-row--closed .notice-row-hours { background: var(--magenta); }
+.notice-row[aria-current] { background: #fff8de; margin: 0 -0.5rem; padding-inline: 0.5rem; border-radius: 12px; }
+.hv-notice-usual { margin: 0.8rem 0 0; font-size: var(--step--1); }
+.hv-notice-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.6rem; margin-top: 1rem; }
+.hv-notice-cat { width: 4.5rem; margin: 0 0 -0.5rem auto; }
+.hours-box--special .notice-rows { margin-top: 0.4rem; }
+@media (max-width: 420px) {
+  .hv-notice-dog { width: 6rem; margin-right: 1.6rem; }
+  .hv-notice-cat { width: 3.6rem; }
+}
+@media (prefers-reduced-motion: reduce) { .hv-notice [x-transition] { transition: none !important; } }

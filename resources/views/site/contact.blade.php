@@ -20,6 +20,13 @@
                     @if (\App\Support\Settings::get('clinic.closed_on_holidays'))<p class="hint">{{ __('În zilele libere legale clinica este închisă.') }}</p>@endif
                 </div>
             @endif
+            @if ($notice = \App\Support\ClinicHours::notice())
+                <div class="hours-box hours-box--special" id="program-sarbatori">
+                    <h2 class="h-sm">{{ $notice['title'] }}</h2>
+                    <p class="hint">{{ $notice['period'] }}</p>
+                    @include('partials.notice-rows', ['notice' => $notice])
+                </div>
+            @endif
             <x-clinic-facts />
             <p><a class="btn btn-primary" href="{{ $clinic['booking_url'] }}" data-track="booking_click">{{ __('Programează-te') }}</a></p>
             <div class="split-media" style="margin-top:2rem;aspect-ratio:4/3">

@@ -1,5 +1,20 @@
 # Jurnal de modificări
 
+## 0.8.9 – 24.12.2026
+
+### Programul de sărbători pe site
+- **Program special pe zile** în Setări clinică: o zi sau o perioadă cu intervalul ei (`2026-12-24 10:00-16:00`,
+  `2027-01-06..2027-01-07 13:00-19:00`). Are prioritate față de zilele închise și de zilele libere legale, deci
+  clinica poate fi deschisă și într-o zi liberă legală. Formularul de programare, banda „Azi” și Hiko (asistentul)
+  folosesc intervalul special.
+- **Pop-up cu programul de sărbători**, cu Hiko și Raza: se pornește din Setări clinică, secțiunea „Pop-up cu
+  programul de sărbători”, cu data de început și ultima zi. Lista se face singură din programul special, zilele
+  închise și zilele libere legale; zilele cu același program sunt grupate („Vineri – Duminică, 25 – 27 decembrie:
+  Închis”), zilele trecute dispar, ziua de azi e marcată, iar la final apare „Din vineri, 8 ianuarie: program
+  normal”. Fiecare vizitator îl vede o singură dată (până se schimbă programul); se închide cu butonul, cu X, cu
+  Escape sau cu un clic în afară. După ultima zi nu mai apare deloc. În română, engleză și maghiară.
+- Același program apare și pe pagina Contact, sub programul obișnuit, cât timp pop-up-ul e activ.
+
 ## 0.8.8 – 12.12.2026
 
 ### Remedieri din auditul site-ului (ce se putea face din cod)
