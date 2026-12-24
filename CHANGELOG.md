@@ -1,5 +1,18 @@
 # Jurnal de modificări
 
+## 0.8.10 – 24.12.2026
+
+### Programul de sărbători se trece singur, cu imaginea
+- La instalarea actualizării, site-ul își trece singur programul de sărbători trimis de clinică, fără nimic de
+  completat în admin: joi 24.12 10:00–16:00; 25–27.12 închis; 28–30.12 program normal; 31.12–3.01 închis;
+  4–5.01 program normal; 6–7.01 13:00–19:00; din 8.01 program normal. Se adaugă doar ce lipsește din Setări clinică
+  (nu se șterge nimic) și numai dacă actualizarea se instalează până pe 7 ianuarie 2027.
+- **Pop-up-ul arată imaginea cu programul** (cu Hiko și Raza), iar pagina Contact o arată la „Programul de sărbători”.
+  Lista în text rămâne pentru cititoarele de ecran. Imaginea se poate schimba sau scoate din Setări clinică
+  (câmpul „Imagine cu programul”); fără imagine, pop-up-ul arată lista generată din program.
+- **Zilele închise trecute de clinică se aplică și fără programul săptămânal completat**: formularul de programare
+  nu mai primește cereri în acele zile, iar în zilele cu program special oferă doar intervalul special.
+
 ## 0.8.9 – 24.12.2026
 
 ### Programul de sărbători pe site

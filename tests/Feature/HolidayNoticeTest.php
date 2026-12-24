@@ -93,9 +93,53 @@ class HolidayNoticeTest extends TestCase
         $this->get('/')->assertDontSee('hvNotice(', false);
     }
 
+    public function test_closed_and_special_days_apply_even_without_weekly_hours(): void
+    {
+        Settings::set('clinic.hours', []);
+        $this->assertSame('Închis', ClinicHours::closedReason(CarbonImmutable::parse('2026-12-25')));
+        $this->assertSame([], ClinicHours::periods(CarbonImmutable::parse('2026-12-25')));
+        $this->assertCount(4, ClinicHours::periods(CarbonImmutable::parse('2026-12-28')), 'Fara program saptamanal, zilele obisnuite raman ca inainte.');
+        $this->assertSame(['15:00', '16:00'], array_slice(ClinicHours::periods(CarbonImmutable::parse('2026-12-24'))['dupa-amiaza'], 1));
+        $this->assertNull(ClinicHours::todayLabel(), 'Miercuri 23 e zi obisnuita: fara program, nu se afiseaza nimic.');
+        $this->travelTo('2026-12-24 08:00:00');
+        $this->assertSame('Azi (joi): 10:00–16:00', ClinicHours::todayLabel());
+        $this->travelTo('2026-12-26 08:00:00');
+        $this->assertSame('Azi: închis', ClinicHours::todayLabel());
+    }
+
     public function test_popup_is_translated(): void
     {
         $this->get('/en/')->assertOk()->assertSee('Holiday opening hours')->assertSee('Got it')->assertSee('Regular hours');
+    }
+
+    public function test_update_applies_the_clinic_holiday_schedule_with_the_image(): void
+    {
+        foreach (['clinic.special_hours', 'clinic.closed_dates'] as $key) {
+            Settings::set($key, []);
+        }
+        Settings::set('clinic.closed_dates', ['2027-02-01']); // ce a trecut clinica ramane
+        foreach (['notice.enabled' => false, 'notice.from' => '', 'notice.until' => '', 'notice.image' => ''] as $key => $value) {
+            Settings::set($key, $value);
+        }
+        $migration = require database_path('migrations/2026_12_24_000001_holiday_schedule_2026.php');
+
+        $this->assertFalse($migration->apply(CarbonImmutable::parse('2027-01-08')), 'Instalata dupa sarbatori, nu mai schimba nimic.');
+        $this->assertNull(ClinicHours::notice());
+
+        $this->assertTrue($migration->apply(CarbonImmutable::parse('2026-12-24 09:00')));
+        $this->assertTrue($migration->apply(CarbonImmutable::parse('2026-12-24 09:00')), 'A doua rulare nu dubleaza nimic.');
+        $this->assertSame(['2027-02-01', '2026-12-25..2026-12-27', '2026-12-31..2027-01-03'], Settings::get('clinic.closed_dates'));
+        $this->assertSame(['2026-12-24 10:00-16:00', '2027-01-06..2027-01-07 13:00-19:00'], Settings::get('clinic.special_hours'));
+        $this->assertSame('Joi | 24 decembrie | 10:00 – 16:00', $this->rows()[0]);
+        $this->assertSame('Din vineri | 8 ianuarie | Program normal', $this->rows()[6]);
+        $this->assertFileExists(public_path('media/2026/12/hikevet-program-sarbatori-2026.webp'));
+
+        $home = $this->get('/')->assertOk()->assertSee('hikevet-program-sarbatori-2026.webp', false)->assertSee('hv-notice-box--image', false);
+        $home->assertSee('25 – 27 decembrie'); // lista ramane pentru cititoarele de ecran
+        $this->get('/hikevet-contact/')->assertOk()->assertSee('class="hours-box-img"', false);
+        $this->get('/programare/')->assertOk();
+        $this->assertSame([['13:00', '19:00']], ClinicHours::windows(CarbonImmutable::parse('2027-01-07')));
+        $this->assertNull(ClinicHours::closedReason(CarbonImmutable::parse('2027-01-07')));
     }
 
     public function test_admin_saves_special_hours_and_notice(): void

@@ -33,6 +33,8 @@ class Settings
         'notice.title' => '',
         'notice.from' => '',
         'notice.until' => '',
+        // Imaginea cu programul (cale din public/, de exemplu „media/2026/12/program.webp”); goala = lista din program.
+        'notice.image' => '',
         // Informatii scurte afisate langa butoanele de programare; goale = nu se afiseaza (le completeaza clinica).
         'clinic.parking' => '',
         'clinic.google_rating' => '',

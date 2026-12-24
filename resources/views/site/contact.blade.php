@@ -24,7 +24,12 @@
                 <div class="hours-box hours-box--special" id="program-sarbatori">
                     <h2 class="h-sm">{{ $notice['title'] }}</h2>
                     <p class="hint">{{ $notice['period'] }}</p>
-                    @include('partials.notice-rows', ['notice' => $notice])
+                    @if ($notice['image'])
+                        <img class="hours-box-img" src="{{ $notice['image'] }}" alt="" width="1080" height="1350" loading="lazy">
+                        <div class="sr-only">@include('partials.notice-rows', ['notice' => $notice])</div>
+                    @else
+                        @include('partials.notice-rows', ['notice' => $notice])
+                    @endif
                 </div>
             @endif
             <x-clinic-facts />

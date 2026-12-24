@@ -49,7 +49,7 @@ class ClinicSettings extends Page implements HasForms
         'address' => 'clinic.address', 'city' => 'clinic.city', 'maps_query' => 'clinic.maps_query', 'review_url' => 'clinic.review_url',
         'instagram' => 'clinic.instagram', 'facebook' => 'clinic.facebook', 'tiktok' => 'clinic.tiktok', 'hours' => 'clinic.hours',
         'closed_on_holidays' => 'clinic.closed_on_holidays', 'closed_dates' => 'clinic.closed_dates', 'special_hours' => 'clinic.special_hours',
-        'notice_enabled' => 'notice.enabled', 'notice_title' => 'notice.title', 'notice_from' => 'notice.from', 'notice_until' => 'notice.until', 'parking' => 'clinic.parking',
+        'notice_enabled' => 'notice.enabled', 'notice_title' => 'notice.title', 'notice_from' => 'notice.from', 'notice_until' => 'notice.until', 'notice_image' => 'notice.image', 'parking' => 'clinic.parking',
         'google_rating' => 'clinic.google_rating', 'callback_promise' => 'booking.callback_promise',
         'booking_mode' => 'booking.mode', 'digitail_url' => 'booking.digitail_url',
         'mail_from' => 'mail.from_address', 'mail_from_name' => 'mail.from_name', 'mail_reply_to' => 'mail.reply_to',
@@ -110,6 +110,9 @@ class ClinicSettings extends Page implements HasForms
                     DatePicker::make('notice_from')->label('Lista începe cu')->requiredIf('notice_enabled', true),
                     DatePicker::make('notice_until')->label('Ultima zi din listă')->afterOrEqual('notice_from')->requiredIf('notice_enabled', true)
                         ->helperText('Ziua de după apare la final: „Din … program normal”.'),
+                    TextInput::make('notice_image')->label('Imagine cu programul (opțional)')->placeholder('media/2026/12/hikevet-program-sarbatori-2026.webp')->columnSpanFull()
+                        ->maxLength(200)->regex('/^[A-Za-z0-9_\/.\-]+\.(webp|png|jpe?g)$/')
+                        ->helperText('Cale din folderul public al site-ului. Cu imagine, pop-up-ul și pagina Contact arată imaginea (lista rămâne pentru cititoarele de ecran). Gol = lista generată din program. Dacă schimbați programul, goliți câmpul sau puneți o imagine nouă.'),
                     Placeholder::make('notice_preview')->label('Cum arată acum (după salvare)')->columnSpanFull()
                         ->content(fn () => ($n = \App\Support\ClinicHours::notice())
                             ? collect($n['rows'])->map(fn ($r) => trim($r['days'].' '.$r['dates']).': '.$r['label'])->implode(' · ')
@@ -194,7 +197,7 @@ class ClinicSettings extends Page implements HasForms
             if (in_array($field, ['notice_from', 'notice_until'], true)) {
                 $value = $value ? \Carbon\Carbon::parse($value)->format('Y-m-d') : '';
             }
-            if ($field === 'notice_title') {
+            if (in_array($field, ['notice_title', 'notice_image'], true)) {
                 $value = trim((string) $value);
             }
             if (in_array($field, ['closed_on_holidays', 'notice_enabled'], true)) {

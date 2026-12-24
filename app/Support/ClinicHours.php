@@ -55,11 +55,15 @@ class ClinicHours
     public static function closedReason(CarbonInterface $day): ?string
     {
         $date = $day->format('Y-m-d');
-        if (! self::configured() || isset(self::specialHours()[$date])) {
+        if (isset(self::specialHours()[$date])) {
             return null;
         }
+        // Zilele trecute explicit de clinica sunt inchise si cand programul saptamanal nu e completat.
         if (self::closedDates()[$date] ?? false) {
             return __('Închis');
+        }
+        if (! self::configured()) {
+            return null;
         }
         if (Settings::get('clinic.closed_on_holidays') && isset(self::legalHolidays((int) $day->format('Y'))[$date])) {
             return __('Sărbătoare legală');
@@ -87,7 +91,7 @@ class ClinicHours
     public static function periods(CarbonInterface $day): array
     {
         if (! self::configured() && ! isset(self::specialHours()[$day->format('Y-m-d')])) {
-            return BookingService::PERIODS;
+            return self::closedReason($day) === null ? BookingService::PERIODS : [];
         }
         $out = [];
         foreach (BookingService::PERIODS as $key => [$label, $from, $to]) {
@@ -154,11 +158,11 @@ class ClinicHours
     /** „Azi (sâmbătă): 09:00–14:00” / „Azi: închis”; null daca programul nu e completat. */
     public static function todayLabel(): ?string
     {
-        if (! self::configured()) {
-            return null;
-        }
         $today = CarbonImmutable::today();
         $reason = self::closedReason($today);
+        if (! self::configured() && $reason === null && ! isset(self::specialHours()[$today->format('Y-m-d')])) {
+            return null;
+        }
         if ($reason !== null) {
             return $reason === __('Sărbătoare legală') ? __('Azi: închis (sărbătoare legală)') : __('Azi: închis');
         }
@@ -248,7 +252,7 @@ class ClinicHours
      * dintre „de la” si „pana la” din Setari. Zilele consecutive cu acelasi program sunt grupate; zilele trecute nu se mai arata.
      * Dupa ultima zi, pop-up-ul dispare singur.
      *
-     * @return null|array{title: string, period: string, key: string, usual: list<array{days: string, time: string}>,
+     * @return null|array{title: string, period: string, key: string, image: ?string, usual: list<array{days: string, time: string}>,
      *     rows: list<array{days: string, dates: string, status: string, label: string, today: bool}>}
      */
     public static function notice(): ?array
@@ -294,8 +298,11 @@ class ClinicHours
         $title = trim((string) Settings::get('notice.title')) ?: __('Programul de sărbători');
         $period = self::month($from).($from->format('Y-m') !== $until->format('Y-m') ? ' – '.self::month($until) : '');
 
-        return ['title' => $title, 'period' => $period, 'rows' => $rows, 'usual' => self::lines(),
-            'key' => substr(md5(json_encode([$title, $from->format('Y-m-d'), $until->format('Y-m-d'), $special, array_keys($closed)])), 0, 12)];
+        $image = ltrim(trim((string) Settings::get('notice.image')), '/');
+        $image = $image !== '' && ! str_contains($image, '..') && is_file(public_path($image)) ? $image : null;
+
+        return ['title' => $title, 'period' => $period, 'rows' => $rows, 'usual' => self::lines(), 'image' => $image ? asset($image) : null,
+            'key' => substr(md5(json_encode([$title, $from->format('Y-m-d'), $until->format('Y-m-d'), $special, array_keys($closed), $image])), 0, 12)];
     }
 
     /** @return list<string> zilele dintr-o data „2026-12-25” sau o perioada „2026-12-24..2027-01-07” (cel mult un an) */
