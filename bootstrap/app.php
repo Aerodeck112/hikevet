@@ -5,6 +5,7 @@ use App\Http\Middleware\EnsureInstalled;
 use App\Http\Middleware\LocalizeRequest;
 use App\Http\Middleware\PublicRedirects;
 use App\Http\Middleware\SecurityHeaders;
+use App\Support\Vitim;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -35,6 +36,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             SecurityHeaders::class,
             PublicRedirects::class,
+            // Remedierile SEO pornite din panoul VITIM AI, doar pe paginile publice (fără cod: nimic).
+            Vitim::class,
         ]);
         $middleware->redirectGuestsTo(fn () => site_url('/acces-cont/'));
         // Stripe isi semneaza singur notificarile (verificate in controller); nu are token CSRF.

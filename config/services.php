@@ -20,6 +20,20 @@ return [
         'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
     ],
 
+    // Legătura cu panoul VITIM AI (app/Support/Vitim.php): doar semnalul orar și remedierile SEO. Codul real se pune
+    // doar în .env de pe server, de echipa VITIM. Fără cod, conectorul nu face nimic.
+    'vitim' => [
+        'code' => env('VITIM_CONNECTION_CODE'),
+        'remote_fixes' => env('VITIM_REMOTE_FIXES', true),
+        // Căi publice cu date personale sau ale echipei, pe care HTML-ul nu se atinge niciodată.
+        'except' => [
+            'acces-cont', 'acces-cont/*', 'panou-cont', 'panou-cont/*',
+            'programare/confirmare/*', 'programare/anulare/*',
+            'flux', 'flux/*', 'tableta', 'tableta/*', 'consimtamant-tableta', 'consimtamant-tableta/*',
+            'campanie/*', 'stripe/*', 'up',
+        ],
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

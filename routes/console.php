@@ -7,6 +7,7 @@ use App\Services\Campaign\CityExports;
 use App\Services\Cron\CronMonitor;
 use App\Services\Flow\Alerts\AlertEngine;
 use App\Services\Payments\StripeCheckout;
+use App\Support\Vitim;
 use Illuminate\Support\Facades\Schedule;
 
 // Un singur cron in cPanel, in fiecare minut: php artisan schedule:run (vezi INSTALL_CPANEL.md).
@@ -33,3 +34,6 @@ Schedule::command('model:prune', ['--model' => [AssistantLog::class, ScheduledTa
 
 // Flux clinic: repetarea alertelor pana la preluare si escaladarea la medic (cron-ul ruleaza schedule:run in fiecare minut).
 Schedule::call(fn () => app(AlertEngine::class)->tick())->everyTenSeconds()->name('Alerte flux clinic');
+
+// Panoul VITIM AI: semnalul orar (versiuni, spațiu liber). Fără date despre clienți sau pacienți; fără cod nu trimite nimic.
+Schedule::call(fn () => Vitim::heartbeat())->hourly()->name('vitim-semnal')->withoutOverlapping(5);

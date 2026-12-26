@@ -1,5 +1,12 @@
 # Jurnal de modificări
 
+## 0.9.2 – 26.12.2026
+
+- **Conectorul VITIM AI legat de platformă**: semnalul orar către panou (versiuni, spațiu liber pe disc) și
+  remedierile SEO semnate (completează doar ce lipsește pe paginile publice). Nu trimite date despre clienți sau
+  pacienți: formularele și asistentul de chat al panoului nu sunt conectate. Pornește doar după ce echipa VITIM pune
+  codul de conectare în `.env` pe server; `VITIM_REMOTE_FIXES=false` oprește remedierile.
+
 ## 0.9.1 – 26.12.2026
 
 ### HiKeVet Flow, etapa 2: aplicația Android pentru telefoanele echipei

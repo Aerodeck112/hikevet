@@ -1,7 +1,9 @@
-# Conectarea cu panoul VITIM AI — de instalat la următoarea versiune
+# Conectarea cu panoul VITIM AI
 
-Stare: **fișierul conectorului este în depozit, dar nu este legat de aplicație**. Până nu se fac pașii de mai jos,
-nu face nimic și nu schimbă nimic în HiKeVet.
+Stare: **legat de aplicație în versiunea 0.9.2** (semnalul orar și remedierile SEO; fără `lead()` și fără
+`widget()`). Pornește doar după ce echipa VITIM pune `VITIM_CONNECTION_CODE` în `.env` pe server. Căile excluse
+sunt în `config/services.php` (`vitim.except`), iar testul e `tests/Feature/VitimConnectorTest.php`.
+HiKeVet nu are fișier `VERSION`, deci semnalul orar trimite fără `app_version`.
 
 Conectorul `app/Support/Vitim.php` (versiunea 2.0.1) leagă platforma, în două sensuri, de panoul VITIM AI
 (ai.vitim.ro):
