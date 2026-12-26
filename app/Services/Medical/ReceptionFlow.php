@@ -3,9 +3,13 @@
 namespace App\Services\Medical;
 
 use App\Enums\AppointmentStatus;
+use App\Enums\Flow\VisitStatus;
 use App\Enums\FlowStatus;
+use App\Enums\Permission;
 use App\Models\Appointment;
 use App\Models\User;
+use App\Services\Flow\FlowException;
+use App\Services\Flow\VisitFlow;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -46,6 +50,9 @@ class ReceptionFlow
         if ($from === $to) {
             return;
         }
+        if ($this->throughVisit($appointment, $from, $to, $actor, $note)) {
+            return;
+        }
 
         DB::transaction(function () use ($appointment, $from, $to, $actor, $note) {
             $changes = ['flow_status' => $to, 'flow_changed_at' => now()];
@@ -64,6 +71,47 @@ class ReceptionFlow
                 'user_id' => $actor?->id, 'user_name' => $actor?->name, 'note' => $note, 'created_at' => now(),
             ]);
         });
+    }
+
+    /**
+     * Din momentul sosirii, programarea are o vizita (episod) in Flux clinic; mutarile din acest panou trec prin vizita,
+     * ca sa existe o singura sursa de adevar. Fara sarcini medicale, comportamentul ramane cel de pana acum.
+     */
+    private function throughVisit(Appointment $appointment, FlowStatus $from, FlowStatus $to, ?User $actor, ?string $note): bool
+    {
+        $flow = app(VisitFlow::class);
+        $visit = $appointment->visit()->first();
+        if (! $visit && ! in_array($to, [FlowStatus::Waiting, FlowStatus::InRoom], true)) {
+            return false;
+        }
+        if ($visit && $visit->isClosed()) {
+            throw new FlowException('Vizita este închisă în Flux clinic.');
+        }
+        if ($to === FlowStatus::Scheduled) {
+            throw new FlowException('Pacientul a sosit deja; vizita continuă în Flux clinic.');
+        }
+        $visit ??= $flow->arrive($appointment, $actor);
+        $hasMedicalTasks = $visit->tasks()->where('kind', 'medical')->exists();
+        $needsDoctor = $hasMedicalTasks && ! $actor?->can(Permission::VISITS_CLINICAL);
+        match ($to) {
+            FlowStatus::Waiting => $visit->status === VisitStatus::Waiting ? null : $flow->setStatus($visit, VisitStatus::Waiting, $actor, $note),
+            FlowStatus::InRoom => $flow->setStatus($visit, VisitStatus::Consultation, $actor, $note),
+            FlowStatus::ToCollect, FlowStatus::Done => $needsDoctor
+                ? throw new FlowException('Vizita are sarcini medicale: medicul o încheie din Flux clinic.')
+                : null,
+            FlowStatus::Cancelled => $flow->close($visit, $actor ?? throw new FlowException('Lipsește utilizatorul.'), 'neprezentat', $note ?: 'Anulată la recepție'),
+            default => null,
+        };
+        if (in_array($to, [FlowStatus::ToCollect, FlowStatus::Done], true)) {
+            if ($visit->status !== VisitStatus::ClinicallyClosed) {
+                $flow->closeClinical($visit, $actor ?? throw new FlowException('Lipsește utilizatorul.'));
+            }
+            if ($to === FlowStatus::Done) {
+                $flow->close($visit->refresh(), $actor, 'incasat', $note);
+            }
+        }
+
+        return true;
     }
 
     /** „(x) Reset”: inapoi la starea initiala. */

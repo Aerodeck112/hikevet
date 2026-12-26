@@ -3,13 +3,23 @@
 namespace App\Providers;
 
 use App\Enums\Role;
+use App\Models\Page;
+use App\Services\Assistant\AssistantClient;
+use App\Services\Assistant\ClaudeAssistantClient;
+use App\Services\Cron\CronMonitor;
+use App\Services\Tablet\TabletHub;
 use App\Support\Booking;
+use App\Support\MailSender;
 use App\Support\Settings;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Console\Events\ScheduledTaskFailed;
+use Illuminate\Console\Events\ScheduledTaskFinished;
+use Illuminate\Console\Events\ScheduledTaskStarting;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
@@ -21,9 +31,9 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(\App\Services\Assistant\AssistantClient::class, \App\Services\Assistant\ClaudeAssistantClient::class);
-        $this->app->singleton(\App\Services\Cron\CronMonitor::class);
-        $this->app->scoped(\App\Services\Tablet\TabletHub::class);
+        $this->app->bind(AssistantClient::class, ClaudeAssistantClient::class);
+        $this->app->singleton(CronMonitor::class);
+        $this->app->scoped(TabletHub::class);
     }
 
     public function boot(): void
@@ -38,9 +48,9 @@ class AppServiceProvider extends ServiceProvider
         }
 
         // Jurnalul cron-ului: fiecare sarcina programata, cu durata si rezultatul (Sistem → Cron).
-        \Illuminate\Support\Facades\Event::listen(\Illuminate\Console\Events\ScheduledTaskStarting::class, fn ($e) => $this->app->make(\App\Services\Cron\CronMonitor::class)->starting($e));
-        \Illuminate\Support\Facades\Event::listen(\Illuminate\Console\Events\ScheduledTaskFinished::class, fn ($e) => $this->app->make(\App\Services\Cron\CronMonitor::class)->finished($e));
-        \Illuminate\Support\Facades\Event::listen(\Illuminate\Console\Events\ScheduledTaskFailed::class, fn ($e) => $this->app->make(\App\Services\Cron\CronMonitor::class)->failed($e));
+        Event::listen(ScheduledTaskStarting::class, fn ($e) => $this->app->make(CronMonitor::class)->starting($e));
+        Event::listen(ScheduledTaskFinished::class, fn ($e) => $this->app->make(CronMonitor::class)->finished($e));
+        Event::listen(ScheduledTaskFailed::class, fn ($e) => $this->app->make(CronMonitor::class)->failed($e));
 
         // Super Admin are toate permisiunile, inclusiv cele adaugate ulterior.
         Gate::before(fn ($user, $ability) => $user->hasRole(Role::SuperAdmin->value) ? true : null);
@@ -68,6 +78,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('contract', fn (Request $r) => Limit::perMinute(4)->by($r->ip()));
         RateLimiter::for('consent-code', fn (Request $r) => Limit::perMinute(8)->by($r->ip()));
         RateLimiter::for('tablet', fn (Request $r) => Limit::perMinute(90)->by($r->ip()));
+        // Telefoanele clinicii ies pe acelasi IP (Wi-Fi), deci limita se socoteste pe telefon.
+        RateLimiter::for('staff-app', fn (Request $r) => Limit::perMinute(240)->by('staff:'.hash('sha256', (string) ($r->header('X-Staff-Device') ?: $r->cookie('hv_staff') ?: $r->ip()))));
         RateLimiter::for('booking', fn (Request $r) => Limit::perMinute(6)->by($r->ip()));
         RateLimiter::for('assistant', fn (Request $r) => Limit::perMinute(10)->by($r->ip()));
 
@@ -88,11 +100,11 @@ class AppServiceProvider extends ServiceProvider
         });
 
         // Expeditorul emailurilor poate fi schimbat din admin (vezi MailSender).
-        \App\Support\MailSender::apply();
+        MailSender::apply();
 
         // Pe tableta de receptie, paginile de semnare au mod „kiosk”: fara legaturi spre site, cu revenire la pauza.
         View::composer(['layouts.bare', 'tablet.*'], function ($view) {
-            $view->with('kiosk', app(\App\Services\Tablet\TabletHub::class)->device(request()) !== null);
+            $view->with('kiosk', app(TabletHub::class)->device(request()) !== null);
         });
     }
 
@@ -100,7 +112,7 @@ class AppServiceProvider extends ServiceProvider
     private static function pageFlags(): array
     {
         try {
-            $pages = \App\Models\Page::query()->whereIn('slug', ['tur-3d', 'politica-de-confidentialitate'])->get()->keyBy('slug');
+            $pages = Page::query()->whereIn('slug', ['tur-3d', 'politica-de-confidentialitate'])->get()->keyBy('slug');
         } catch (\Throwable) {
             return ['tour' => false, 'privacy' => false];
         }

@@ -21,9 +21,9 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
 
     /** Valori implicite si pentru modelele abia create, inainte de a fi recitite din baza de date. */
     protected $attributes = ['is_active' => true, 'must_set_password' => false, 'app_authentication_secret' => null, 'app_authentication_recovery_codes' => null,
-        'wp_password_hash' => null, 'wp_user_id' => null, 'phone' => null, 'address' => null, 'city' => null, 'internal_notes' => null, 'last_login_at' => null, 'marketing_opt_in_at' => null];
+        'wp_password_hash' => null, 'wp_user_id' => null, 'pin_hash' => null, 'pin_failures' => 0, 'phone' => null, 'address' => null, 'city' => null, 'internal_notes' => null, 'last_login_at' => null, 'marketing_opt_in_at' => null];
 
-    protected $hidden = ['password', 'remember_token', 'app_authentication_secret', 'app_authentication_recovery_codes', 'wp_password_hash'];
+    protected $hidden = ['password', 'remember_token', 'app_authentication_secret', 'app_authentication_recovery_codes', 'wp_password_hash', 'pin_hash'];
 
     protected function casts(): array
     {
@@ -36,6 +36,8 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
             'must_set_password' => 'boolean',
             'app_authentication_secret' => 'encrypted',
             'app_authentication_recovery_codes' => 'encrypted:array',
+            'pin_set_at' => 'datetime',
+            'pin_locked_until' => 'datetime',
         ];
     }
 

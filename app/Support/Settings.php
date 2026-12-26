@@ -67,6 +67,10 @@ class Settings
         'tablet.auto_push' => true,
         'tablet.video_sound' => false,
         'tablet.allow_contract' => true,
+        // HiKeVet Flow: blocare automata a telefoanelor echipei, curatenie dupa pacient, termen de incepere la urgente.
+        'flow.auto_lock_seconds' => 180,
+        'flow.auto_cleaning' => true,
+        'flow.urgent_start_minutes' => 2,
         'marketing.gtm_id' => '',
         'marketing.ga4_id' => '',
         'marketing.search_console_verification' => '',

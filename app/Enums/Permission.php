@@ -63,6 +63,18 @@ final class Permission
 
     public const LEGACY_EXPORT = 'legacy.export';
 
+    public const VISITS_MANAGE = 'visits.manage';
+
+    public const VISITS_CLINICAL = 'visits.clinical';
+
+    public const TASKS_WORK = 'tasks.work';
+
+    public const TASKS_MANAGE = 'tasks.manage';
+
+    public const TASKS_VALIDATE = 'tasks.validate';
+
+    public const FLOW_SETTINGS = 'flow.settings';
+
     /** @return list<string> */
     public static function all(): array
     {
@@ -101,6 +113,12 @@ final class Permission
             self::CAMPAIGN_VALIDATE => 'Campania de sterilizare: validare pentru Primărie',
             self::LEGACY_VIEW => 'Consultă arhiva bazei WordPress vechi',
             self::LEGACY_EXPORT => 'Exportă din arhiva WordPress și descarcă fișierul SQL original',
+            self::VISITS_MANAGE => 'Flux clinic: sosiri, coadă, încăperi, încasare și închiderea vizitei',
+            self::VISITS_CLINICAL => 'Flux clinic: încheie medical vizita și aprobă derogări',
+            self::TASKS_WORK => 'Sarcini: preia, execută, blochează',
+            self::TASKS_MANAGE => 'Sarcini: creează, transferă, anulează',
+            self::TASKS_VALIDATE => 'Sarcini: validare medicală sau retrimitere',
+            self::FLOW_SETTINGS => 'Flux clinic: încăperi, șabloane, intervale de alertă, telefoane',
         ][$permission] ?? $permission;
     }
 }

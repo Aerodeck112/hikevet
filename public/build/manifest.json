@@ -1,4 +1,8 @@
 {
+  "_module.esm-CvIi2q49.js": {
+    "file": "assets/module.esm-CvIi2q49.js",
+    "name": "module.esm"
+  },
   "node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-ext-wght-normal.woff2": {
     "file": "assets/bricolage-grotesque-latin-ext-wght-normal-CcLUaPy7.woff2",
     "src": "node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-ext-wght-normal.woff2"
@@ -24,13 +28,27 @@
     "src": "node_modules/@fontsource-variable/jost/files/jost-latin-wght-normal.woff2"
   },
   "resources/css/admin.css": {
-    "file": "assets/admin-5h0Vv194.css",
+    "file": "assets/admin-FIfGG276.css",
     "name": "admin",
     "names": [
       "admin.css"
     ],
     "src": "resources/css/admin.css",
     "isEntry": true
+  },
+  "resources/css/flux.css": {
+    "file": "assets/flux-DUzuoZBI.css",
+    "name": "flux",
+    "names": [
+      "flux.css"
+    ],
+    "src": "resources/css/flux.css",
+    "isEntry": true,
+    "assets": [
+      "assets/jost-cyrillic-wght-normal-CjwCQKo9.woff2",
+      "assets/jost-latin-ext-wght-normal-BDUtSsKd.woff2",
+      "assets/jost-latin-wght-normal-ObQm3Zd1.woff2"
+    ]
   },
   "resources/css/site.css": {
     "file": "assets/site-hRWYagcR.css",
@@ -49,8 +67,17 @@
       "assets/jost-latin-wght-normal-ObQm3Zd1.woff2"
     ]
   },
+  "resources/js/flux.js": {
+    "file": "assets/flux-ClLvWaKI.js",
+    "name": "flux",
+    "src": "resources/js/flux.js",
+    "isEntry": true,
+    "imports": [
+      "_module.esm-CvIi2q49.js"
+    ]
+  },
   "resources/js/mural.js": {
-    "file": "assets/mural-C5gO5vsj.js",
+    "file": "assets/mural-BAeKVtgF.js",
     "name": "mural",
     "src": "resources/js/mural.js",
     "isDynamicEntry": true,
@@ -59,10 +86,13 @@
     ]
   },
   "resources/js/site.js": {
-    "file": "assets/site-DDevIHO_.js",
+    "file": "assets/site-BEvA71OU.js",
     "name": "site",
     "src": "resources/js/site.js",
     "isEntry": true,
+    "imports": [
+      "_module.esm-CvIi2q49.js"
+    ],
     "dynamicImports": [
       "resources/js/mural.js"
     ]

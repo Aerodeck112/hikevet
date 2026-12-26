@@ -7,10 +7,13 @@ use App\Http\Controllers\Admin\CampaignAppointmentController;
 use App\Http\Controllers\Admin\CampaignController;
 use App\Http\Controllers\Admin\CampaignReportController;
 use App\Http\Controllers\Admin\DocumentController;
+use App\Http\Controllers\Admin\MedicalController;
+use App\Http\Controllers\AssistantController;
 use App\Http\Controllers\Booking\BookingController;
 use App\Http\Controllers\Payments\StripeWebhookController;
 use App\Http\Controllers\Site\ContactController;
 use App\Http\Controllers\Site\SitemapController;
+use App\Http\Controllers\Staff\StaffAppController;
 use App\Http\Controllers\Subscriptions\ConfiguratorController;
 use App\Http\Controllers\Tablet\ConsentTabletController;
 use App\Http\Controllers\Tablet\ReceptionTabletController;
@@ -47,6 +50,23 @@ Route::middleware('auth')->group(function () {
     Route::get('/panou-cont/plata/{payment}/renuntare', [PaymentController::class, 'cancel'])->name('account.pay.cancel');
 });
 
+// Aplicatia echipei (telefoanele clinicii): activare cu cod din admin, PIN per angajat, sarcini si alerte.
+Route::prefix('flux')->group(function () {
+    Route::get('/', [StaffAppController::class, 'index'])->name('staff-app');
+    Route::get('/manifest.webmanifest', [StaffAppController::class, 'manifest']);
+    Route::post('/activare', [StaffAppController::class, 'pair'])->middleware('throttle:consent-code');
+    Route::middleware('throttle:staff-app')->group(function () {
+        Route::get('/stare', [StaffAppController::class, 'state']);
+        Route::post('/pin', [StaffAppController::class, 'pin']);
+        Route::post('/blocare', [StaffAppController::class, 'lock']);
+        Route::post('/activitate', [StaffAppController::class, 'activity']);
+        Route::post('/alerte/vazute', [StaffAppController::class, 'seen']);
+        Route::post('/sarcini', [StaffAppController::class, 'create']);
+        Route::post('/sarcini/{task}/{action}', [StaffAppController::class, 'action'])->whereAlpha('action');
+        Route::post('/vizite/{visit}/{action}', [StaffAppController::class, 'visit'])->whereAlpha('action');
+    });
+});
+
 // Tableta de receptie: pauza cu slide-uri, cod de 6 cifre, documente trimise din admin, abonament in clinica.
 Route::get('/tableta', [ReceptionTabletController::class, 'index'])->name('reception-tablet');
 Route::post('/tableta/asociere', [ReceptionTabletController::class, 'pair'])->middleware('throttle:consent-code');
@@ -62,7 +82,7 @@ Route::post('/consimtamant-tableta/semnare', [ConsentTabletController::class, 's
 Route::post('/consimtamant-tableta/inchide', [ConsentTabletController::class, 'close']);
 
 // Programari proprii. Publice doar cand modul de programare este "internal" (vezi App\Support\Booking).
-Route::post('/asistent/intreaba', [\App\Http\Controllers\AssistantController::class, 'ask'])->middleware('throttle:assistant')->name('assistant.ask');
+Route::post('/asistent/intreaba', [AssistantController::class, 'ask'])->middleware('throttle:assistant')->name('assistant.ask');
 Route::get('/programare', [BookingController::class, 'create'])->name('booking');
 Route::get('/programare/intervale', [BookingController::class, 'slots'])->middleware('throttle:60,1');
 Route::post('/programare', [BookingController::class, 'store'])->middleware('throttle:booking');
@@ -74,8 +94,8 @@ Route::middleware('auth')->prefix('admin/documents')->group(function () {
     Route::get('/contracts/{contract}/pdf', [DocumentController::class, 'contractPdf'])->name('admin.contracts.pdf');
     Route::get('/consents/{consent}/print', [DocumentController::class, 'consentPrint'])->name('admin.consents.print');
     Route::get('/wordpress/hikevet-export.zip', [DocumentController::class, 'wordpressPlugin'])->name('admin.wordpress-plugin');
-    Route::get('/fisa/{attachment}', [\App\Http\Controllers\Admin\MedicalController::class, 'attachment'])->name('admin.medical.attachment');
-    Route::get('/consultatii/{consultation}/tipar', [\App\Http\Controllers\Admin\MedicalController::class, 'print'])->name('admin.medical.print');
+    Route::get('/fisa/{attachment}', [MedicalController::class, 'attachment'])->name('admin.medical.attachment');
+    Route::get('/consultatii/{consultation}/tipar', [MedicalController::class, 'print'])->name('admin.medical.print');
 });
 
 // Notificarile Stripe pentru plata online (fara CSRF; semnatura se verifica in controller).

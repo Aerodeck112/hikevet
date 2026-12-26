@@ -7,6 +7,7 @@ use App\Enums\Permission;
 use App\Filament\Resources\Consultations\ConsultationResource;
 use App\Filament\Resources\Patients\PatientResource;
 use App\Models\Appointment;
+use App\Services\Flow\FlowException;
 use App\Services\Medical\ReceptionFlow;
 use BackedEnum;
 use Carbon\Carbon;
@@ -67,13 +68,23 @@ class ReceptionFlowPage extends Page
     public function move(int $id, string $to): void
     {
         $appointment = Appointment::findOrFail($id);
-        app(ReceptionFlow::class)->move($appointment, FlowStatus::from($to), auth()->user());
+        try {
+            app(ReceptionFlow::class)->move($appointment, FlowStatus::from($to), auth()->user());
+        } catch (FlowException $e) {
+            Notification::make()->title($e->getMessage())->danger()->send();
+
+            return;
+        }
         Notification::make()->title(($appointment->pet_name ?: $appointment->client_name).': '.FlowStatus::from($to)->label())->success()->send();
     }
 
     public function resetFlow(int $id): void
     {
-        app(ReceptionFlow::class)->reset(Appointment::findOrFail($id), auth()->user());
+        try {
+            app(ReceptionFlow::class)->reset(Appointment::findOrFail($id), auth()->user());
+        } catch (FlowException $e) {
+            Notification::make()->title($e->getMessage())->danger()->send();
+        }
     }
 
     public function toggleHistory(int $id): void

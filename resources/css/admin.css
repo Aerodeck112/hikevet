@@ -443,3 +443,80 @@
 .tbl-steps { padding-left: 1.2rem; display: grid; gap: .45rem; margin-bottom: .6rem; list-style: decimal; }
 .dark .tbl-code { color: #fff; }
 .dark .tbl-pairing { background: rgba(242, 182, 50, .12); }
+
+/* ---------- Flux clinic (HiKeVet Flow) ---------- */
+.hv-cf { display: grid; gap: 1rem; }
+.hv-cf-alerts { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .6rem; }
+.hv-cf-alert { border-radius: 1rem; padding: .6rem .85rem; background: #fff7e0; border: 2px solid #f2b632; display: grid; gap: .1rem; font-size: .9rem; }
+.hv-cf-alert b { font-size: .78rem; letter-spacing: .03em; }
+.hv-cf-alert small { color: #6b7280; }
+.hv-cf-alert--urgenta { background: #c3122f; border-color: #c3122f; color: #fff; animation: hv-cf-pulse 1s ease-in-out infinite alternate; }
+.hv-cf-alert--urgenta small { color: #ffe4e8; }
+@keyframes hv-cf-pulse { from { box-shadow: 0 0 0 0 rgba(195, 18, 47, .55); } to { box-shadow: 0 0 0 8px rgba(195, 18, 47, 0); } }
+@media (prefers-reduced-motion: reduce) { .hv-cf-alert--urgenta { animation: none; } }
+.hv-cf-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+.hv-cf-filters { display: flex; flex-wrap: wrap; gap: .4rem; }
+.hv-cf-chip { border-radius: 999px; border: 1px solid rgb(212 212 216); padding: .3rem .8rem; font-weight: 600; font-size: .88rem; background: #fff; }
+.hv-cf-chip span { opacity: .65; margin-left: .2rem; }
+.hv-cf-chip.is-on { background: #1f1638; border-color: #1f1638; color: #fff; }
+.dark .hv-cf-chip { background: rgb(39 39 42); border-color: rgb(63 63 70); }
+.hv-cf-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 1rem; align-items: start; }
+@media (max-width: 1100px) { .hv-cf-layout { grid-template-columns: 1fr; } }
+.hv-cf-side { display: grid; gap: 1rem; }
+.hv-cf-visit { border-top: 1px solid rgb(228 228 231); padding: .85rem 0; display: grid; gap: .3rem; }
+.hv-cf-visit:first-of-type { border-top: 0; padding-top: 0; }
+.dark .hv-cf-visit { border-color: rgb(63 63 70); }
+.hv-cf-visit--urgent { border-left: 5px solid #c3122f; padding-left: .7rem; }
+.hv-cf-visit-head { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.hv-cf-stage { border-radius: 999px; padding: .05rem .65rem; font-size: .78rem; font-weight: 700; background: #ece9f4; color: #1f1638; }
+.hv-cf-stage--asteptare, .hv-cf-stage--de_incasat { background: #fff1cc; color: #7a5300; }
+.hv-cf-stage--consultatie { background: #dff3ee; color: #0b6b5b; }
+.hv-cf-stage--investigatii, .hv-cf-stage--validare { background: #efe4fb; color: #5b2a91; }
+.hv-cf-stage--internat { background: #dfe6ff; color: #1e3ba8; }
+.hv-cf-time { font-variant-numeric: tabular-nums; font-weight: 700; font-size: .85rem; }
+.hv-cf-tag { font-size: .72rem; border-radius: 999px; padding: .02rem .5rem; border: 1px solid rgb(212 212 216); }
+.hv-cf-tag--urgenta { background: #c3122f; color: #fff; border-color: #c3122f; }
+.hv-cf-tag--prioritara { background: #ffc21f; border-color: #ffc21f; }
+.hv-cf-pet { font-weight: 700; font-size: 1.02rem; }
+.hv-cf-pet .hv-muted { font-weight: 400; }
+.hv-cf-meta { color: #52525b; font-size: .86rem; }
+.dark .hv-cf-meta { color: #a1a1aa; }
+.hv-cf-tasks { display: grid; gap: .15rem; font-size: .86rem; margin: .1rem 0; }
+.hv-cf-tasks small { color: #71717a; }
+.hv-cf-tasks li.is-late { color: #c3122f; font-weight: 600; }
+.hv-cf-dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; margin-right: .4rem; background: #a1a1aa; }
+.hv-cf-dot--urgenta { background: #c3122f; } .hv-cf-dot--prioritara { background: #f2b632; } .hv-cf-dot--programata { background: #1e3ba8; }
+.hv-cf-actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .2rem; }
+.hv-cf-history { font-size: .82rem; display: grid; gap: .2rem; background: #fafafa; border-radius: .8rem; padding: .6rem .8rem; }
+.dark .hv-cf-history { background: rgb(39 39 42); }
+.hv-cf-history time { font-variant-numeric: tabular-nums; color: #71717a; }
+.hv-cf-appt { display: grid; grid-template-columns: auto 1fr auto; gap: .6rem; align-items: center; padding: .4rem 0; border-top: 1px solid rgb(244 244 245); font-size: .9rem; }
+.hv-cf-appt:first-of-type { border-top: 0; }
+.hv-cf-rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: .5rem; }
+.hv-cf-room { border-radius: .9rem; padding: .5rem .65rem; border: 2px solid rgb(228 228 231); display: grid; gap: .1rem; font-size: .86rem; }
+.hv-cf-room small { font-weight: 600; }
+.hv-cf-room--disponibil { border-color: #21b073; } .hv-cf-room--disponibil small { color: #0e7a50; }
+.hv-cf-room--ocupat { border-color: #2f8fd6; } .hv-cf-room--ocupat small { color: #1e5f99; }
+.hv-cf-room--curatare, .hv-cf-room--rezervat { border-color: #f2b632; } .hv-cf-room--curatare small, .hv-cf-room--rezervat small { color: #8a5d00; }
+.hv-cf-room--indisponibil { opacity: .6; }
+.hv-cf-room-actions { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .2rem; }
+.hv-cf-room-actions button { font-size: .72rem; text-decoration: underline; color: #52525b; }
+/* detaliul sarcinii */
+.hv-task-detail { display: grid; gap: .8rem; font-size: .9rem; }
+.hv-task-detail h4 { font-weight: 700; margin-top: .3rem; }
+.hv-task-grid, .hv-task-times { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: .5rem; }
+.hv-task-grid dt, .hv-task-times dt { font-size: .75rem; color: #71717a; }
+.hv-task-grid dd, .hv-task-times dd { font-weight: 600; }
+.hv-task-times dd { font-variant-numeric: tabular-nums; font-size: 1.05rem; }
+.hv-task-instr { background: #f4f4f5; border-radius: .7rem; padding: .5rem .7rem; white-space: pre-line; }
+.dark .hv-task-instr { background: rgb(39 39 42); }
+.hv-task-results li { display: flex; justify-content: space-between; border-bottom: 1px dashed rgb(228 228 231); padding: .2rem 0; }
+.hv-task-log { display: grid; gap: .3rem; }
+.hv-task-log time { font-variant-numeric: tabular-nums; color: #71717a; margin-right: .3rem; }
+.hv-task-note { color: #52525b; padding-left: 1rem; }
+.hv-cf-pair { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: .8rem; }
+.hv-cf-code span { font-size: 2.2rem; font-weight: 800; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
+.hv-cf-code small { color: #71717a; margin-left: .4rem; }
+.hv-table-wrap { overflow-x: auto; }
+.hv-table .hv-right { text-align: right; white-space: nowrap; }
+.hv-table tr.is-muted { opacity: .55; }

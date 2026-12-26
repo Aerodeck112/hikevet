@@ -1,5 +1,40 @@
 # Jurnal de modificări
 
+## 0.9.0 – 26.12.2026
+
+### HiKeVet Flow, etapa 1: fluxul clinic și aplicația echipei
+- **Vizita pacientului** e acum sursa unică pentru circuit: Programat → Sosit (în așteptare) → Consultație →
+  Investigații → Validare → De încasat → Finalizat. Starea clinică, locul (încăperea), sarcinile și partea
+  financiară sunt urmărite separat, cu istoric care nu se modifică. Panoul vechi „Flux recepție” merge mai departe
+  și creează/închide aceeași vizită (fără dubluri).
+- **Flux clinic** (ERP → Flux clinic): pacienții din clinică cu etapa și timpul în etapă, programările de azi
+  încă nesosite („A sosit”), pacient neprogramat (cu triaj și prioritate), chemare în consult într-o încăpere,
+  mutare, investigații, sarcini, **încheiere medicală** (blocată cât timp sunt sarcini obligatorii nefinalizate;
+  se poate trece doar cu derogare motivată) și **închiderea vizitei**: încasat sau excepție cu motiv obligatoriu
+  (abonament, fără cost, plată amânată, neprezentat, plecat înainte de final). Banii nu se încasează din aplicație.
+- **Sarcini** cu prioritate (urgență, prioritară, normală, programată), cine le poate prelua, persoană desemnată,
+  termene, listă de verificare (bife, valori cu unitate), validare de către medic, retrimitere pentru corectare
+  (cu toate versiunile păstrate), transfer cu motiv, blocare, cerere de ajutor, sarcini repetate (monitorizări).
+  **Preluarea e atomică**: dacă doi colegi apasă în același timp, unul singur o primește, iar celălalt vede cine
+  a preluat-o.
+- **Alerte repetate și escaladare**, după specificație: urgență la 30 s, medicul alertat după 1 min; prioritară
+  2/5 min; normală 5/15 min; programată de la termen. „Văzut” nu oprește repetarea; doar preluarea. Sarcinile
+  preluate dar neîncepute/nefinalizate la termen alertează din nou responsabilul și medicul. Intervalele se pot
+  schimba din „Telefoane echipă și setări”.
+- **Încăperi** cu stare (disponibil, ocupat, rezervat, curățare, indisponibil); după plecarea pacientului se
+  creează automat sarcina de curățenie, iar încăperea redevine disponibilă când cineva o confirmă.
+- **Aplicația echipei pe telefon** (`/flux`): telefonul se activează cu un cod de 6 cifre din admin; fiecare
+  angajat își alege numele și intră cu **PIN-ul lui**, pe oricare telefon activat, și vede doar ce îi permit
+  drepturile (asistent, recepție, medic). Urgența nepreluată acoperă tot ecranul, cu vibrație și sunet, până o
+  preia cineva; pe ecranul blocat apare doar „URGENȚĂ” și locul, fără date despre pacient. PIN-ul nu merge fără
+  telefon activat; 5 încercări greșite blochează contul 10 minute; un angajat e conectat pe un singur telefon;
+  telefonul se blochează singur după 3 minute fără atingere.
+- **Rol nou: Asistent / tehnician**. Permisiuni noi: vizite, încheiere medicală, lucru cu sarcini, coordonare
+  sarcini, validare, setările fluxului.
+- Pregătit pentru etapele următoare: aplicația Android în mod kiosk cu notificări push (etapa 2) și integrarea
+  cu SoftVet/ERP (legături `softvet_ref` pe vizite și sarcini, serviciul din lista de prețuri pe sarcini și șabloane).
+  Detalii în `docs/FLOW.md`.
+
 ## 0.8.10 – 24.12.2026
 
 ### Programul de sărbători se trece singur, cu imaginea
