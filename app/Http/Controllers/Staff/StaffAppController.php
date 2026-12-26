@@ -34,8 +34,12 @@ class StaffAppController extends Controller
     public function index(Request $request)
     {
         $device = $this->access->device($request);
+        // Aplicatia Android deschide pagina cu tokenul in antet; de aici inainte merge cu cookie-ul, ca in browser.
+        if ($device && $request->header(StaffAccess::HEADER) && ! $request->cookie(StaffAccess::COOKIE)) {
+            Cookie::queue(Cookie::make(StaffAccess::COOKIE, (string) $request->header(StaffAccess::HEADER), 60 * 24 * 365 * 5, '/', null, $request->isSecure(), true, false, 'lax'));
+        }
 
-        return response()->view($device ? 'staff.app' : 'staff.pair', ['device' => $device])->header('Cache-Control', 'no-store')
+        return response()->view($device ? 'staff.app' : 'staff.pair', ['device' => $device, 'native' => str_contains((string) $request->userAgent(), 'HiKeVetFlux/')])->header('Cache-Control', 'no-store')
             ->header('X-Robots-Tag', 'noindex, nofollow');
     }
 

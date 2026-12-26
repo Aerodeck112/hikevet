@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Install\InstallController;
 use App\Http\Middleware\EnsureInstalled;
+use App\Http\Middleware\LocalizeRequest;
 use App\Http\Middleware\PublicRedirects;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
@@ -30,14 +31,14 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(EnsureInstalled::class);
-        $middleware->prepend(\App\Http\Middleware\LocalizeRequest::class);
+        $middleware->prepend(LocalizeRequest::class);
         $middleware->web(append: [
             SecurityHeaders::class,
             PublicRedirects::class,
         ]);
         $middleware->redirectGuestsTo(fn () => site_url('/acces-cont/'));
         // Stripe isi semneaza singur notificarile (verificate in controller); nu are token CSRF.
-        $middleware->validateCsrfTokens(except: ['stripe/webhook']);
+        $middleware->validateCsrfTokens(except: ['stripe/webhook', 'flux/aplicatie/*']);
         $middleware->redirectUsersTo(fn () => site_url('/panou-cont/'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {

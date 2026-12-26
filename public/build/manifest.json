@@ -28,7 +28,7 @@
     "src": "node_modules/@fontsource-variable/jost/files/jost-latin-wght-normal.woff2"
   },
   "resources/css/admin.css": {
-    "file": "assets/admin-FIfGG276.css",
+    "file": "assets/admin-C5W8AR8p.css",
     "name": "admin",
     "names": [
       "admin.css"
@@ -68,7 +68,7 @@
     ]
   },
   "resources/js/flux.js": {
-    "file": "assets/flux-ClLvWaKI.js",
+    "file": "assets/flux-jEG2yU5q.js",
     "name": "flux",
     "src": "resources/js/flux.js",
     "isEntry": true,

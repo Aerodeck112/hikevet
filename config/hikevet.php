@@ -1,13 +1,22 @@
 <?php
 
+use App\Services\Flow\Alerts\FcmAlertChannel;
+
 return [
     // Versiunea platformei, afisata in admin si verificata de sistemul de actualizari.
-    'version' => '0.9.0',
+    'version' => '0.9.1',
 
     // HiKeVet Flow: canale suplimentare pentru alertele echipei (clase care implementeaza AlertChannel).
-    // Alertele se salveaza mereu in baza de date si apar in aplicatia /flux; in etapa 2 se adauga aici
-    // notificarile push (Firebase) pentru telefoanele Android, apoi adaptorul pentru ecusoane.
-    'flow_alert_channels' => [],
+    // Alertele se salveaza mereu in baza de date si apar in aplicatia /flux; Firebase le trimite pe telefoanele
+    // Android (oprit cat timp lipsesc fisierele Firebase). Aici se va adauga si adaptorul pentru ecusoane.
+    'flow_alert_channels' => [FcmAlertChannel::class],
+
+    // Firebase pentru notificarile push ale aplicatiei Android. Fisierele se pot incarca si din admin
+    // (Flux clinic → Telefoane echipă); aici doar caile, daca fisierele sunt puse pe server in alt loc.
+    'firebase' => [
+        'credentials' => env('FIREBASE_CREDENTIALS'),
+        'android_config' => env('FIREBASE_ANDROID_CONFIG'),
+    ],
 
     // Copia directorului wp-content/uploads folosita la importul documentelor (optional).
     'wp_uploads_path' => env('WP_UPLOADS_PATH'),

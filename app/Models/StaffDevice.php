@@ -14,7 +14,8 @@ class StaffDevice extends Model
 
     protected function casts(): array
     {
-        return ['user_since' => 'datetime', 'last_activity_at' => 'datetime', 'last_seen_at' => 'datetime', 'revoked_at' => 'datetime'];
+        return ['user_since' => 'datetime', 'last_activity_at' => 'datetime', 'last_seen_at' => 'datetime', 'revoked_at' => 'datetime',
+            'push_token_at' => 'datetime', 'last_push_at' => 'datetime'];
     }
 
     public function currentUser(): BelongsTo

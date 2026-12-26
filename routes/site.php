@@ -14,6 +14,7 @@ use App\Http\Controllers\Payments\StripeWebhookController;
 use App\Http\Controllers\Site\ContactController;
 use App\Http\Controllers\Site\SitemapController;
 use App\Http\Controllers\Staff\StaffAppController;
+use App\Http\Controllers\Staff\StaffNativeController;
 use App\Http\Controllers\Subscriptions\ConfiguratorController;
 use App\Http\Controllers\Tablet\ConsentTabletController;
 use App\Http\Controllers\Tablet\ReceptionTabletController;
@@ -55,6 +56,16 @@ Route::prefix('flux')->group(function () {
     Route::get('/', [StaffAppController::class, 'index'])->name('staff-app');
     Route::get('/manifest.webmanifest', [StaffAppController::class, 'manifest']);
     Route::post('/activare', [StaffAppController::class, 'pair'])->middleware('throttle:consent-code');
+    // Aplicatia Android (etapa 2): activare, configurare Firebase, token push, mentenanta, descarcarea APK-ului.
+    Route::prefix('aplicatie')->group(function () {
+        Route::get('/hikevet-flux.apk', [StaffNativeController::class, 'apk']);
+        Route::post('/activare', [StaffNativeController::class, 'pair'])->middleware('throttle:consent-code');
+        Route::middleware('throttle:staff-app')->group(function () {
+            Route::get('/config', [StaffNativeController::class, 'config']);
+            Route::post('/push', [StaffNativeController::class, 'push']);
+            Route::post('/mentenanta', [StaffNativeController::class, 'maintenance']);
+        });
+    });
     Route::middleware('throttle:staff-app')->group(function () {
         Route::get('/stare', [StaffAppController::class, 'state']);
         Route::post('/pin', [StaffAppController::class, 'pin']);

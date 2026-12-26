@@ -55,17 +55,47 @@ așteaptă medicul) → internat → de încasat → finalizat / anulată. `flow
   3 minute fără atingere (configurabil). Toate autentificările și schimbările de PIN intră în jurnalul de audit.
 - Ecranul blocat arată doar lista celor cu PIN și urgențele nepreluate, fără date despre pacient.
 
-## Etapa 2 – aplicația Android (planificat)
+## Etapa 2 – aplicația Android HiKeVet Flux (0.9.1)
 
-- Aplicație proprie, activată ca **device owner** prin cod QR la configurarea telefonului (mod kiosk: rulează
-  doar HiKeVet), care deschide `/flux` într-un WebView și trimite `X-Staff-Device`.
-- Notificări push prin Firebase Cloud Messaging: un canal nou `AlertChannel` adăugat în
-  `config('hikevet.flow_alert_channels')`, folosind `staff_devices.push_token`. Cheile Firebase se pun pe server
-  de clinică, niciodată în Git sau în chat.
-- Telefoane recomandate: Android 12+, robuste, cu NFC (de exemplu, gama Samsung XCover).
-- Pilot cu 3 telefoane; ajustarea intervalelor după pilot.
+Codul aplicației este în `android/` (Kotlin, fără biblioteci în afară de Firebase Messaging). APK-ul semnat vine
+cu pachetul de actualizare al platformei, în `resources/flux/hikevet-flux.apk`, cu amprentele în
+`resources/flux/hikevet-flux.json`. Ghidul pas cu pas pentru clinică: `docs/TELEFOANE.md`.
 
-## Integrarea cu SoftVet / ERP (după etapa 2)
+- **Configurare prin cod QR** (Android 10+, testat pentru Android 12+): admin → Telefoane echipă și setări →
+  „Cod QR pentru telefon nou”. Codul conține adresa APK-ului (`/flux/aplicatie/hikevet-flux.apk`), amprenta
+  certificatului de semnare, opțional rețeaua Wi-Fi (parola nu se salvează) și, în extras, adresa serverului și
+  un cod de activare valabil 15 minute. Telefonul resetat descarcă aplicația, o face **device owner**, iar
+  aplicația se activează singură cu codul.
+- **Kiosk**: lock task doar pentru `ro.hikevet.flux`, activitate HOME persistentă, bară de stare și ecran de blocare
+  de sistem dezactivate, ecran aprins cât e la încărcare, fără utilizatori noi și fără pornire în mod sigur,
+  actualizări de sistem între 02:00 și 04:00. Rămân butonul de pornire și meniul de oprire.
+- **Pagina echipei** se deschide într-un WebView cu antetul `X-Staff-Device`; serverul pune apoi cookie-ul, deci
+  restul paginii funcționează ca în browser. Puntea `window.HiKeVetApp` (alarm, stopAlarm, beep) pornește alarma
+  telefonului la volum maxim pe canalul de alarmă (sună și pe silențios) cât timp există o urgență nepreluată.
+- **Push (Firebase Cloud Messaging, API HTTP v1)**: `FcmAlertChannel` trimite fiecare alertă pe telefonul unde e
+  conectată persoana; urgențele nepreluate sună și pe telefoanele blocate (o dată pe rundă). Mesajele sunt doar de
+  date și conțin tipul alertei și numele sarcinii, **fără date despre pacient**. La primire, telefonul se aprinde,
+  aduce ecranul echipei în față și sună (urgențele: alarmă până la preluare). Tokenurile respinse de Firebase se
+  șterg. Configurarea Firebase a aplicației vine de la server (`/flux/aplicatie/config`), deci același APK merge cu
+  proiectul Firebase al clinicii; fișierele Firebase se încarcă din admin și stau în `storage/app/private/flux/`.
+- **Actualizarea aplicației**: la pornire (și la 10 minute), aplicația compară versiunea cu cea de pe server; dacă e
+  mai nouă, descarcă APK-ul, verifică SHA-256 și îl instalează fără întrebări (fiind device owner). Android verifică
+  în plus că e semnat cu aceeași cheie.
+- **Mentenanță**: 7 atingeri în colțul din stânga sus + codul de mentenanță setat în admin scot telefonul din kiosk
+  30 de minute (Wi-Fi, setări). 5 coduri greșite blochează încercările 10 minute; totul intră în jurnalul de audit.
+
+Construirea APK-ului (doar cine are cheia de semnare):
+
+```bash
+cd android && HIKEVET_FLUX_SIGNING=/cale/signing.properties ./gradlew assembleRelease
+```
+
+Apoi se copiază `app/build/outputs/apk/release/app-release.apk` în `resources/flux/hikevet-flux.apk`, se crește
+`versionCode` în `app/build.gradle.kts` și se actualizează `resources/flux/hikevet-flux.json` (version_code,
+sha256). Cheia de semnare nu intră niciodată în Git; dacă se pierde, telefoanele trebuie resetate și configurate cu
+o aplicație semnată cu o cheie nouă.
+
+## Integrarea cu SoftVet / ERP (următoarea etapă)
 
 Puncte de legătură pregătite:
 

@@ -10,7 +10,7 @@ function staffApp(cfg) {
         pickId: null, pin: '', pinError: '',
         sheet: null, form: {}, results: {}, notes: '', reason: '', transferTo: '',
         dismissed: {}, lastAlertId: Number(localStorage.getItem('hv-ec-last-alert') || 0),
-        lastTouch: Date.now(), lastPing: 0, lastLockedRing: 0, audio: null, timer: null,
+        lastTouch: Date.now(), lastPing: 0, alarmOn: false, lastLockedRing: 0, audio: null, timer: null,
 
         init() {
             this.poll();
@@ -41,9 +41,20 @@ function staffApp(cfg) {
             } catch (e) { /* retea cazuta: incercam din nou */ }
             this.timer = setTimeout(() => this.poll(), this.s && !this.s.locked ? 4000 : 5000);
         },
+        // Aplicatia Android (HiKeVet Flux) suna cu volum maxim cat timp exista o urgenta nepreluata.
+        native() { return window.HiKeVetApp || null; },
+        syncAlarm() {
+            const need = !!this.s && ((this.s.locked && this.s.urgent.length > 0) || !!this.urgentOverlay);
+            // Cat timp urgenta e nepreluata, confirmam la fiecare citire (anuleaza oprirea automata pornita de push).
+            if (!need && !this.alarmOn) return;
+            this.alarmOn = need;
+            try { need ? this.native()?.alarm(true) : this.native()?.stopAlarm(); } catch (e) { /* fara aplicatie */ }
+        },
         apply(data) {
             const wasLocked = !this.s || this.s.locked;
             this.s = data;
+            this.$nextTick(() => this.syncAlarm());
+            try { this.native()?.setUser(data.locked ? '' : data.me.name); } catch (e) { /* fara aplicatie */ }
             if (data.locked) {
                 this.sheet = null;
                 if (data.urgent.length && Date.now() - this.lastLockedRing > 25000) { this.lastLockedRing = Date.now(); this.ring(true); }
@@ -110,6 +121,7 @@ function staffApp(cfg) {
             try { this.audio = this.audio || new (window.AudioContext || window.webkitAudioContext)(); this.audio.resume(); } catch (e) { this.audio = null; }
         },
         ring(urgent) {
+            if (this.native()) { try { this.native().beep(urgent); } catch (e) { /* ignorat */ } return; }
             navigator.vibrate?.(urgent ? [600, 200, 600, 200, 600] : [300, 150, 300]);
             if (!this.audio) return;
             const tones = urgent ? [880, 660, 880, 660] : [660, 880];
@@ -126,7 +138,7 @@ function staffApp(cfg) {
             this.s.alerts.forEach((a) => { a.seen = true; });
             this.call(cfg.urls.seen, { ids }).catch(() => {});
         },
-        later(task) { this.dismissed[task.id] = true; },
+        later(task) { this.dismissed[task.id] = true; this.$nextTick(() => this.syncAlarm()); },
 
         // ---------- sarcini ----------
         open(task) {

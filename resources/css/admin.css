@@ -520,3 +520,8 @@
 .hv-table-wrap { overflow-x: auto; }
 .hv-table .hv-right { text-align: right; white-space: nowrap; }
 .hv-table tr.is-muted { opacity: .55; }
+.hv-cf-status { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .6rem; margin-bottom: .8rem; }
+.hv-cf-status dt { font-size: .75rem; color: #71717a; }
+.hv-cf-qr { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: center; margin-top: 1rem; padding: 1rem; border: 2px dashed rgb(212 212 216); border-radius: 1rem; }
+.hv-cf-qr img { background: #fff; border-radius: .6rem; image-rendering: pixelated; }
+.hv-cf-err { color: #b91c1c; }

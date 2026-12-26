@@ -1,5 +1,21 @@
 # Jurnal de modificări
 
+## 0.9.1 – 26.12.2026
+
+### HiKeVet Flow, etapa 2: aplicația Android pentru telefoanele echipei
+- **Aplicația HiKeVet Flux** (Android 10+, recomandat 12+) vine cu platforma. Un telefon resetat se configurează
+  scanând un **cod QR** din admin (Flux clinic → Telefoane echipă și setări): descarcă aplicația, intră în **mod
+  kiosk** (rulează doar HiKeVet) și ajunge singur la lista cu PIN-uri, fără niciun cod de scris.
+- **Notificări push** prin Firebase: alertele ajung pe telefonul celui conectat chiar cu ecranul stins; urgențele
+  nepreluate sună și pe telefoanele blocate. Telefonul se aprinde și sună cu alarma la volum maxim (și pe
+  silențios) până preia cineva urgența. Notificările nu conțin date despre pacient.
+- Fișierele Firebase se încarcă din admin („Fișiere Firebase”) și stau doar pe server. Fără ele, aplicația merge,
+  dar alertele sună doar cât ecranul e aprins.
+- **Actualizare automată** a aplicației pe telefoane când platforma primește o versiune nouă a ei.
+- **Cod de mentenanță** pentru a scoate un telefon din kiosk 30 de minute (Wi-Fi, setări).
+- În lista telefoanelor: versiunea aplicației, starea push și butonul „Test push”.
+- Ghid pentru clinică: `docs/TELEFOANE.md`.
+
 ## 0.9.0 – 26.12.2026
 
 ### HiKeVet Flow, etapa 1: fluxul clinic și aplicația echipei
