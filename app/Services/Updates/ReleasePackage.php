@@ -142,6 +142,8 @@ class ReleasePackage
                 // Istoricul Git, testele si documentatia dependentelor nu fac parte din pachet.
                 if (preg_match('#(^|/)\.git(/|$)#', $relative)
                     || (str_starts_with($relative, 'vendor/') && preg_match('#/(tests?|Tests?|docs?|\.github)/|\.(md|MD)$#', $relative))
+                    // uneltele de dezvoltare ale bibliotecilor (phpstan, php-cs-fixer in phpunit/sebastian): zeci de MB, nefolosite
+                    || preg_match('#^vendor/[^/]+/[^/]+/(tools|\.phive)/#', $relative)
                     || str_ends_with($relative, '.hvtmp') || preg_match('#^bootstrap/cache/#', $relative)) {
                     continue;
                 }
@@ -178,6 +180,16 @@ class ReleasePackage
         }
         ksort($files);
         $remove = $base === null ? [] : array_values(array_diff(array_keys($base['files']), array_keys($all)));
+        // Un fisier vechi pe care verificarea nu-l lasa atins (de ex. un „.envrc” din uneltele unei biblioteci) ramane pe server.
+        $remove = array_values(array_filter($remove, function (string $path) {
+            try {
+                $this->assertSafePath($path);
+
+                return true;
+            } catch (RuntimeException) {
+                return false;
+            }
+        }));
 
         $manifest = json_encode([
             'version' => $version, 'built_at' => gmdate('c'), 'min_php' => '8.3.0', 'requires_from' => $requiresFrom,
