@@ -8,6 +8,36 @@
     <meta name="theme-color" content="#1f1638">
     <link rel="manifest" href="{{ url('/flux/manifest.webmanifest') }}">
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    {{-- Daca scriptul paginii nu porneste (browser intern prea vechi), arata un mesaj in loc de ecran alb si
+         trimite detaliile in jurnal (Sistem → Erori). Scris in JavaScript vechi, ca sa ruleze pe orice telefon. --}}
+    <script>
+    (function () {
+        var errs = [];
+        function note(text) { if (errs.indexOf(text) < 0) errs.push(text); }
+        window.addEventListener('error', function (e) {
+            var t = e.target;
+            if (t && t !== window && (t.src || t.href)) { note('nu s-a încărcat ' + String(t.src || t.href).split('/').pop()); return; }
+            note((e.message || 'eroare') + (e.filename ? ' (' + String(e.filename).split('/').pop() + ':' + e.lineno + ')' : ''));
+        }, true);
+        window.addEventListener('load', function () {
+            setTimeout(function () {
+                if (window.Alpine) return;
+                var m = navigator.userAgent.match(/Chrome\/(\d+)/), box = document.getElementById('ec-fail');
+                if (box) {
+                    document.getElementById('ec-fail-ver').textContent = m ? 'Chrome ' + m[1] : 'necunoscută';
+                    box.style.display = 'block';
+                }
+                try {
+                    var x = new XMLHttpRequest();
+                    x.open('POST', @js(url('/flux/jurnal')));
+                    x.setRequestHeader('Content-Type', 'application/json');
+                    x.setRequestHeader('X-CSRF-TOKEN', @js(csrf_token()));
+                    x.send(JSON.stringify({ errors: errs.slice(0, 5) }));
+                } catch (ignore) {}
+            }, 4000);
+        });
+    })();
+    </script>
     @vite(['resources/css/flux.css', 'resources/js/flux.js'])
 </head>
 <body class="ec-body">
@@ -358,6 +388,12 @@
     </div>
 
     <div class="ec-toast" :class="toastBad ? 'is-bad' : ''" x-show="toast" x-text="toast" role="status" aria-live="polite"></div>
+</div>
+<div id="ec-fail" style="display:none; padding: 48px 24px; font-family: sans-serif; color: #1f1638;">
+    <h1 style="font-size: 26px; margin: 0 0 12px;">Pagina nu a pornit pe acest telefon</h1>
+    <p style="font-size: 17px; line-height: 1.45;">Browserul intern al telefonului (Android System WebView) are versiunea <b id="ec-fail-ver">necunoscută</b> și nu poate rula aplicația. Detaliile au ajuns în admin, la Sistem → Erori.</p>
+    <p style="font-size: 17px; line-height: 1.45;">Anunțați administratorul. Trebuie actualizat „Android System WebView” din Magazin Play.</p>
+    <button type="button" onclick="location.reload()" style="margin-top: 16px; font-size: 18px; padding: 14px 22px; border: 0; border-radius: 14px; background: #ffc21f; color: #1f1638;">Încearcă din nou</button>
 </div>
 </body>
 </html>

@@ -34,6 +34,13 @@ stânga sus scot aplicația din kiosk 30 de minute (schimbarea rețelei Wi-Fi, s
 
 Dacă telefonul refuză codul QR, verificați că data și ora sunt corecte și că adresa clinicii merge pe https.
 
+**Ecran alb sau mesajul „Pagina nu a pornit pe acest telefon”.** Telefoanele activate prin QR nu au cont Google,
+deci rămân cu browserul intern din fabrică („Android System WebView”). De la 0.9.6, pagina merge cu un browser
+intern Chrome 64 sau mai nou. Dacă telefonul are unul mai vechi, mesajul arată versiunea, iar detaliile apar în
+admin la **Sistem → Erori**. Cum actualizați browserul intern: intrați în mentenanță (7 atingeri în colțul stânga-sus
+și codul de mentenanță), apoi Setări → Conturi → adăugați un cont Google al clinicii. În Magazin Play, actualizați
+„Android System WebView” (pe unele telefoane Samsung și „Chrome”). La final, reporniți telefonul.
+
 ## PIN-uri
 
 Telefoane echipă și setări → **PIN-urile echipei** → „Setează PIN” pentru fiecare angajat. Spuneți-i PIN-ul

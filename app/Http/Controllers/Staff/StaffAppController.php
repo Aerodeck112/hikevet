@@ -22,6 +22,7 @@ use App\Services\Flow\VisitFlow;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Aplicatia echipei (/flux), pentru telefoanele si tabletele clinicii. In etapa 2, aplicatia Android o deschide in
@@ -35,7 +36,8 @@ class StaffAppController extends Controller
     {
         $device = $this->access->device($request);
         // Aplicatia Android deschide pagina cu tokenul in antet; de aici inainte merge cu cookie-ul, ca in browser.
-        if ($device && $request->header(StaffAccess::HEADER) && ! $request->cookie(StaffAccess::COOKIE)) {
+        // Si cand cookie-ul ramas e de la o activare mai veche, altfel cererile paginii ar merge cu tokenul vechi.
+        if ($device && $request->header(StaffAccess::HEADER) && $request->cookie(StaffAccess::COOKIE) !== $request->header(StaffAccess::HEADER)) {
             Cookie::queue(Cookie::make(StaffAccess::COOKIE, (string) $request->header(StaffAccess::HEADER), 60 * 24 * 365 * 5, '/', null, $request->isSecure(), true, false, 'lax'));
         }
 
@@ -96,6 +98,24 @@ class StaffAppController extends Controller
     {
         [$device] = $this->session($request);
         $this->access->touch($device, $request);
+
+        return response()->json(['ok' => true]);
+    }
+
+    /**
+     * Pagina nu a pornit pe telefon (de obicei browser intern prea vechi): se scrie in jurnal, ca sa apara la
+     * Sistem → Erori. Doar versiunea browserului si mesajul tehnic, fara date despre angajati sau pacienti.
+     */
+    public function clientError(Request $request): JsonResponse
+    {
+        if ($device = $this->access->device($request)) {
+            $ua = (string) $request->userAgent();
+            $chrome = preg_match('/Chrome\/(\d+)/', $ua, $m) ? $m[1] : '?';
+            $android = preg_match('/Android ([\d.]+)/', $ua, $a) ? $a[1] : '?';
+            $errors = collect((array) $request->input('errors', []))->map(fn ($e) => mb_substr((string) $e, 0, 200))->take(5)->implode(' | ');
+            Log::error('Flux: pagina nu a pornit pe telefonul „'.mb_substr($device->name, 0, 60).'” (Android '.$android.', browser intern Chrome '.$chrome.'): '
+                .($errors !== '' ? $errors : 'scriptul paginii nu a rulat'));
+        }
 
         return response()->json(['ok' => true]);
     }

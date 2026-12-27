@@ -1,5 +1,14 @@
 # Jurnal de modificări
 
+## 0.9.6 – 27.12.2026
+
+- **Reparat:** pe telefoanele echipei, pagina „Flux” rămânea albă după activare. Telefoanele activate prin QR nu au
+  cont Google și rămân cu browserul intern din fabrică, care nu înțelegea scriptul paginii. Acum scriptul se
+  construiește pentru browsere din 2018 încoace (Chrome 64+). Site-ul public folosește aceeași setare.
+- Dacă pagina tot nu pornește, telefonul arată „Pagina nu a pornit pe acest telefon”, cu versiunea browserului
+  intern, în loc de ecran alb. Detaliile ajung în admin la **Sistem → Erori**.
+- La reactivarea unui telefon, pagina folosește tokenul nou chiar dacă a rămas cookie-ul activării vechi.
+
 ## 0.9.5 – 27.12.2026
 
 - **Reparat:** „Flux clinic → Telefoane echipă și setări” dădea eroare 500 („There is no role named `assistant`”).

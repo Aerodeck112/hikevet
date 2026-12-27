@@ -1,6 +1,6 @@
 {
-  "_module.esm-CvIi2q49.js": {
-    "file": "assets/module.esm-CvIi2q49.js",
+  "_module.esm-DZPMteR4.js": {
+    "file": "assets/module.esm-DZPMteR4.js",
     "name": "module.esm"
   },
   "node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-ext-wght-normal.woff2": {
@@ -28,7 +28,7 @@
     "src": "node_modules/@fontsource-variable/jost/files/jost-latin-wght-normal.woff2"
   },
   "resources/css/admin.css": {
-    "file": "assets/admin-C5W8AR8p.css",
+    "file": "assets/admin-C6evSJSU.css",
     "name": "admin",
     "names": [
       "admin.css"
@@ -37,7 +37,7 @@
     "isEntry": true
   },
   "resources/css/flux.css": {
-    "file": "assets/flux-DUzuoZBI.css",
+    "file": "assets/flux-Dp77I94I.css",
     "name": "flux",
     "names": [
       "flux.css"
@@ -51,7 +51,7 @@
     ]
   },
   "resources/css/site.css": {
-    "file": "assets/site-ko-hIqwR.css",
+    "file": "assets/site-Cxvu7XhL.css",
     "name": "site",
     "names": [
       "site.css"
@@ -68,16 +68,16 @@
     ]
   },
   "resources/js/flux.js": {
-    "file": "assets/flux-jEG2yU5q.js",
+    "file": "assets/flux-CZT9PKbV.js",
     "name": "flux",
     "src": "resources/js/flux.js",
     "isEntry": true,
     "imports": [
-      "_module.esm-CvIi2q49.js"
+      "_module.esm-DZPMteR4.js"
     ]
   },
   "resources/js/mural.js": {
-    "file": "assets/mural-paqKY-XT.js",
+    "file": "assets/mural-BkxNZxfh.js",
     "name": "mural",
     "src": "resources/js/mural.js",
     "isDynamicEntry": true,
@@ -86,12 +86,12 @@
     ]
   },
   "resources/js/site.js": {
-    "file": "assets/site-U8Cs1j85.js",
+    "file": "assets/site-DAdaSez2.js",
     "name": "site",
     "src": "resources/js/site.js",
     "isEntry": true,
     "imports": [
-      "_module.esm-CvIi2q49.js"
+      "_module.esm-DZPMteR4.js"
     ],
     "dynamicImports": [
       "resources/js/mural.js"

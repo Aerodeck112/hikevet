@@ -10,4 +10,10 @@ export default defineConfig({
         }),
         tailwindcss(),
     ],
+    build: {
+        // Telefoanele echipei sunt resetate si fara cont Google, deci raman cu WebView-ul din fabrica (uneori Chrome 6x-8x
+        // pe Android 10-12). Codul se transforma pentru browsere din 2018 incoace, altfel pagina /flux ramane alba.
+        target: ['chrome64', 'edge79', 'firefox67', 'safari12'],
+        cssTarget: ['chrome64', 'safari12'],
+    },
 });

@@ -71,6 +71,7 @@ Route::prefix('flux')->group(function () {
         Route::post('/pin', [StaffAppController::class, 'pin']);
         Route::post('/blocare', [StaffAppController::class, 'lock']);
         Route::post('/activitate', [StaffAppController::class, 'activity']);
+        Route::post('/jurnal', [StaffAppController::class, 'clientError']);
         Route::post('/alerte/vazute', [StaffAppController::class, 'seen']);
         Route::post('/sarcini', [StaffAppController::class, 'create']);
         Route::post('/sarcini/{task}/{action}', [StaffAppController::class, 'action'])->whereAlpha('action');
