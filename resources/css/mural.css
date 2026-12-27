@@ -564,6 +564,10 @@
 .ai-send svg { width: 1.2rem; height: 1.2rem; }
 @media (max-width: 760px) {
   .ai-launch { bottom: 5.4rem; right: 0.75rem; padding-right: 0.5rem; }
+  /* Pe telefon bannerul de cookie-uri ocupa toata latimea: butonul urca deasupra lui cat timp e deschis. */
+  .hv-consent-open .ai-launch { bottom: calc(var(--consent-clear, 15rem) + 0.6rem); }
+  /* Balonul cateluselui de pe banner nu ajunge pana la butonul lui Hiko, din dreapta. */
+  .consent-buddy { --say-max: 140; }
   .ai-launch > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .ai-panel { right: 0.5rem; left: 0.5rem; bottom: 0.5rem; width: auto; height: calc(100dvh - 1rem); border-radius: 22px; }
 }

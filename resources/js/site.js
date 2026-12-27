@@ -29,6 +29,17 @@ Alpine.data('consent', () => ({
         const saved = localStorage.getItem('hv-consent');
         if (saved === 'yes') this.load();
         else if (saved !== 'no') this.visible = true;
+        // Cat timp bannerul e deschis, butonul lui Hiko stie cat spatiu ocupa (pe telefon urca deasupra lui).
+        const root = document.documentElement;
+        const measure = () => root.style.setProperty('--consent-clear', Math.max(0, window.innerHeight - this.$el.getBoundingClientRect().top) + 'px');
+        const sync = () => {
+            root.classList.toggle('hv-consent-open', this.visible);
+            if (this.visible) this.$nextTick(measure);
+        };
+        if ('ResizeObserver' in window) new ResizeObserver(() => this.visible && measure()).observe(this.$el);
+        window.addEventListener('resize', () => this.visible && measure());
+        this.$watch('visible', sync);
+        sync();
     },
     choose(accepted) {
         localStorage.setItem('hv-consent', accepted ? 'yes' : 'no');

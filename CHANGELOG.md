@@ -1,5 +1,11 @@
 # Jurnal de modificări
 
+## 0.9.3 – 27.12.2026
+
+- Bannerul de cookie-uri nu se mai suprapune cu butonul „Întreabă-l pe Hiko”: pe calculator stă în stânga jos, iar pe
+  telefon butonul urcă deasupra bannerului cât timp acesta e deschis. Balonul cățelului de pe banner nu mai ajunge
+  până la buton.
+
 ## 0.9.2 – 26.12.2026
 
 - **Conectorul VITIM AI legat de platformă**: semnalul orar către panou (versiuni, spațiu liber pe disc) și

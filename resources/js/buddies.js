@@ -17,7 +17,9 @@ function place(buddy, bubble) {
     let room = toRight ? window.innerWidth - anchor : anchor;
     if (panel) room = toRight ? Math.min(room, panel.right - anchor - 12) : Math.min(room, anchor - panel.left - 12);
     bubble.style.width = '';
-    bubble.style.maxWidth = Math.max(beside ? 104 : 140, Math.min(260, room - 14)) + 'px';
+    // O limita din CSS (--say-max, in px) pentru locurile stramte, ex. balonul de pe bannerul de cookie-uri.
+    const cap = parseFloat(getComputedStyle(buddy).getPropertyValue('--say-max')) || 260;
+    bubble.style.maxWidth = Math.max(Math.min(beside ? 104 : 140, cap), Math.min(cap, room - 14)) + 'px';
     const scale = bubble.getBoundingClientRect().width / (bubble.offsetWidth || 1) || 1;
     const range = document.createRange();
     range.selectNodeContents(bubble.querySelector('.buddy-line') || bubble);

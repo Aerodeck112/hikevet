@@ -51,7 +51,7 @@
     ]
   },
   "resources/css/site.css": {
-    "file": "assets/site-hRWYagcR.css",
+    "file": "assets/site-ko-hIqwR.css",
     "name": "site",
     "names": [
       "site.css"
@@ -77,7 +77,7 @@
     ]
   },
   "resources/js/mural.js": {
-    "file": "assets/mural-BAeKVtgF.js",
+    "file": "assets/mural-paqKY-XT.js",
     "name": "mural",
     "src": "resources/js/mural.js",
     "isDynamicEntry": true,
@@ -86,7 +86,7 @@
     ]
   },
   "resources/js/site.js": {
-    "file": "assets/site-BEvA71OU.js",
+    "file": "assets/site-U8Cs1j85.js",
     "name": "site",
     "src": "resources/js/site.js",
     "isEntry": true,
