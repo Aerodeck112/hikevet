@@ -175,6 +175,8 @@ class WalletLedger
         }
 
         return DB::transaction(function () use ($user, $category, $name, $amount, $actor, $pet, $notes, $manualBonusBlock) {
+            // Blocheaza contul pe durata operatiei: doua operatii simultane nu pot cheltui acelasi sold de doua ori.
+            User::query()->whereKey($user->id)->lockForUpdate()->first();
             $reason = $this->bonusExclusionReason($name);
             $blocked = $manualBonusBlock || $reason !== '';
             $calc = $this->calculatePurchase($user, $category, $amount, $blocked);
@@ -243,6 +245,8 @@ class WalletLedger
         }
 
         return DB::transaction(function () use ($user, $name, $points, $actor, $pet, $unitPrice, $notes, $performedOn, $exception, $exceptionReason) {
+            // Blocheaza contul pe durata operatiei: doua operatii simultane nu pot cheltui acelasi sold de doua ori.
+            User::query()->whereKey($user->id)->lockForUpdate()->first();
             if ($this->points($user) < $points) {
                 throw new DomainException('Puncte abonament insuficiente.');
             }
@@ -288,6 +292,8 @@ class WalletLedger
         }
 
         return DB::transaction(function () use ($user, $balance, $delta, $employeeName, $actor, $reason) {
+            // Blocheaza contul pe durata operatiei: doua operatii simultane nu pot cheltui acelasi sold de doua ori.
+            User::query()->whereKey($user->id)->lockForUpdate()->first();
             $available = $balance->isPoints() ? $this->points($user, $balance) : $this->amount($user, $balance);
             if ($delta < 0 && abs($delta) > $available + 0.0001) {
                 throw new DomainException('Sold insuficient pentru această ajustare.');

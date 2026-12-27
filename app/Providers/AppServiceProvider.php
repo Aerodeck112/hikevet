@@ -8,6 +8,7 @@ use App\Services\Assistant\AssistantClient;
 use App\Services\Assistant\ClaudeAssistantClient;
 use App\Services\Cron\CronMonitor;
 use App\Services\Tablet\TabletHub;
+use App\Support\AppHosts;
 use App\Support\Booking;
 use App\Support\MailSender;
 use App\Support\RolesSync;
@@ -66,7 +67,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Emailul de setare / resetare a parolei, in romana.
         ResetPassword::toMailUsing(function ($user, string $token) {
-            $url = route('password.reset', ['token' => $token, 'email' => $user->email]);
+            $url = AppHosts::mailUrl('password.reset', ['token' => $token, 'email' => $user->email]);
 
             return (new MailMessage)
                 ->subject('Setează parola contului HiKeVet')
@@ -77,14 +78,16 @@ class AppServiceProvider extends ServiceProvider
                 ->salutation('Echipa HiKeVet');
         });
 
-        RateLimiter::for('login', fn (Request $r) => Limit::perMinute(6)->by(mb_strtolower((string) $r->input('email')).'|'.$r->ip()));
-        RateLimiter::for('forms', fn (Request $r) => Limit::perMinute(5)->by($r->ip()));
-        RateLimiter::for('contract', fn (Request $r) => Limit::perMinute(4)->by($r->ip()));
+        // Pe langa limita pe minut, o limita pe IP (login: aceeasi parola incercata pe multe emailuri) si una pe zi.
+        RateLimiter::for('login', fn (Request $r) => [Limit::perMinute(6)->by(mb_strtolower((string) $r->input('email')).'|'.$r->ip()),
+            Limit::perMinute(20)->by('ip:'.$r->ip()), Limit::perDay(300)->by('day:'.$r->ip())]);
+        RateLimiter::for('forms', fn (Request $r) => [Limit::perMinute(5)->by($r->ip()), Limit::perDay(60)->by('day:'.$r->ip())]);
+        RateLimiter::for('contract', fn (Request $r) => [Limit::perMinute(4)->by($r->ip()), Limit::perDay(15)->by('day:'.$r->ip())]);
         RateLimiter::for('consent-code', fn (Request $r) => Limit::perMinute(8)->by($r->ip()));
         RateLimiter::for('tablet', fn (Request $r) => Limit::perMinute(90)->by($r->ip()));
         // Telefoanele clinicii ies pe acelasi IP (Wi-Fi), deci limita se socoteste pe telefon.
         RateLimiter::for('staff-app', fn (Request $r) => Limit::perMinute(240)->by('staff:'.hash('sha256', (string) ($r->header('X-Staff-Device') ?: $r->cookie('hv_staff') ?: $r->ip()))));
-        RateLimiter::for('booking', fn (Request $r) => Limit::perMinute(6)->by($r->ip()));
+        RateLimiter::for('booking', fn (Request $r) => [Limit::perMinute(6)->by($r->ip()), Limit::perDay(25)->by('day:'.$r->ip())]);
         RateLimiter::for('assistant', fn (Request $r) => Limit::perMinute(10)->by($r->ip()));
 
         // Datele clinicii sunt disponibile in toate sabloanele publice; se citesc o singura data pe cerere.

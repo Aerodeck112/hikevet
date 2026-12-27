@@ -40,7 +40,7 @@ class ViewPatient extends ViewRecord
                 ->visible(fn () => auth()->user()?->can(Permission::CLIENTS_MANAGE))
                 ->schema([
                     FileUpload::make('files')->label('Fișiere (analize, radiografii, ecografii, poze)')->multiple()->required()
-                        ->disk('private')->directory('fise/'.$this->record->id)->preserveFilenames()->maxSize(20480)
+                        ->disk('private')->directory('fise/'.$this->record->id)->storeFileNamesIn('file_names')->maxSize(20480)
                         ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'image/heic']),
                     Select::make('kind')->label('Tip')->options(ConsultationAttachment::KINDS)->default('analiza')->required(),
                     Select::make('consultation_id')->label('La consultația')->placeholder('Fără legătură cu o consultație')
@@ -51,7 +51,8 @@ class ViewPatient extends ViewRecord
                     foreach ((array) $data['files'] as $path) {
                         $this->record->attachments()->create([
                             'consultation_id' => $data['consultation_id'] ?? null, 'kind' => $data['kind'], 'title' => $data['title'] ?? null,
-                            'path' => $path, 'original_name' => basename($path), 'mime' => Storage::disk('private')->mimeType($path),
+                            // nume aleator pe disc (doua fisiere cu acelasi nume nu se mai suprascriu), numele original pastrat separat
+                            'path' => $path, 'original_name' => (string) (((array) ($data['file_names'] ?? []))[$path] ?? basename($path)), 'mime' => Storage::disk('private')->mimeType($path),
                             'size' => Storage::disk('private')->size($path), 'uploaded_by' => auth()->id(),
                         ]);
                     }

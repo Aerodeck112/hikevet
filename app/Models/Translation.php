@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Translations\ContentTranslations;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
@@ -12,8 +13,11 @@ class Translation extends Model
 
     protected static function booted(): void
     {
-        static::saved(fn () => \App\Services\Translations\ContentTranslations::flush());
-        static::deleted(fn () => \App\Services\Translations\ContentTranslations::flush());
+        static::saving(function (Translation $t) {
+            $t->value = ContentTranslations::safe((string) $t->field, (string) $t->value);
+        });
+        static::saved(fn () => ContentTranslations::flush());
+        static::deleted(fn () => ContentTranslations::flush());
     }
 
     public function translatable(): MorphTo

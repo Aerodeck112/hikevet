@@ -387,7 +387,7 @@
                     @forelse ($notifications as $n)
                         <details class="acc-notif">
                             <summary><strong>{{ $n->subject }}</strong><small>{{ $n->created_at->format('d.m.Y H:i') }}</small></summary>
-                            <div class="acc-notif-body">{!! \Illuminate\Support\Str::of(strip_tags((string) $n->message, '<br><strong><em><p>'))->toString() !!}</div>
+                            <div class="acc-notif-body">{!! \App\Support\Html::clean((string) $n->message) !!}</div>
                         </details>
                     @empty
                         <p style="margin:.6rem 0 0">{{ __('Nu ai notificări.') }}</p>

@@ -89,9 +89,23 @@ class ClinicFlowSettingsPage extends Page
         Notification::make()->title($device->name.' nu mai are acces. Pentru a-l folosi din nou, activați-l cu un cod nou.')->success()->send();
     }
 
+    /**
+     * Angajatul caruia i se seteaza sau sterge PIN-ul: activ, din echipa, si nu super-administratorul (decat de el insusi
+     * sau de alt super-administrator), ca nimeni sa nu poata semna pe telefoane in numele lui.
+     */
+    private function pinTarget(int $userId): User
+    {
+        $user = User::query()->whereKey($userId)->where('is_active', true)->firstOrFail();
+        $actor = auth()->user();
+        abort_unless($user->isStaff(), 403);
+        abort_if($user->hasRole(Role::SuperAdmin->value) && $actor?->id !== $user->id && ! $actor?->hasRole(Role::SuperAdmin->value), 403);
+
+        return $user;
+    }
+
     public function clearPin(int $userId): void
     {
-        $user = User::findOrFail($userId);
+        $user = $this->pinTarget($userId);
         $this->access()->clearPin($user);
         Notification::make()->title('PIN-ul lui '.$user->name.' a fost șters.')->success()->send();
     }
@@ -107,7 +121,7 @@ class ClinicFlowSettingsPage extends Page
                 TextInput::make('pin_confirmation')->label('Repetă PIN-ul')->password()->required()->same('pin')->autocomplete('new-password'),
             ])
             ->action(function (array $data, array $arguments) {
-                $user = User::findOrFail($arguments['user']);
+                $user = $this->pinTarget((int) ($arguments['user'] ?? 0));
                 try {
                     $this->access()->setPin($user, $data['pin'], auth()->user());
                     Notification::make()->title('PIN salvat pentru '.$user->name.'.')->success()->send();

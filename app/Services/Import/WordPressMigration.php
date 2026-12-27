@@ -3,6 +3,7 @@
 namespace App\Services\Import;
 
 use App\Services\Legacy\LegacyArchive;
+use App\Services\Wallet\WalletRuleSync;
 use App\Support\Audit;
 use App\Support\Settings;
 use Illuminate\Support\Facades\Artisan;
@@ -29,6 +30,16 @@ class WordPressMigration
     public const SKIP_TABLES = '/^(wf|litespeed|actionscheduler_logs|wc_sessions|woocommerce_sessions|yoast_|redirection_404|aiowps_|wpmailsmtp_debug|e_events)/i';
 
     public const EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'gif', 'heic', 'heif'];
+
+    private const IDENTIFIER = '/^[A-Za-z0-9_]{1,64}$/';
+
+    /** O cale primita de la site-ul vechi: relativa, fara „..”, fara „\\” si doar cu extensiile documentelor. */
+    public static function safeRemotePath(string $path): bool
+    {
+        return $path !== '' && strlen($path) <= 400 && ! str_contains($path, "\0") && ! str_contains($path, '\\')
+            && ! str_starts_with($path, '/') && ! preg_match('#(^|/)\.\.?(/|$)#', $path) && ! preg_match('#[\x00-\x1f]#', $path)
+            && in_array(strtolower(pathinfo($path, PATHINFO_EXTENSION)), self::EXTENSIONS, true);
+    }
 
     public function dir(): string
     {
@@ -58,9 +69,8 @@ class WordPressMigration
     public function saveCredentials(string $url, string $key): void
     {
         $url = rtrim(trim($url), '/');
-        if (! preg_match('#^https?://#i', $url)) {
-            $url = 'https://'.$url;
-        }
+        // Doar https: datele si fisierele vin de pe site-ul vechi si nu trebuie sa poata fi schimbate pe drum.
+        $url = 'https://'.preg_replace('#^[a-z]+://#i', '', $url);
         Settings::set('wordpress.export', ['url' => $url, 'key' => trim($key)], true);
     }
 
@@ -221,9 +231,13 @@ class WordPressMigration
 
         $tables = 0;
         $rows = 0;
+        if (! preg_match(self::IDENTIFIER, (string) $prefix)) {
+            throw new RuntimeException('Prefixul tabelelor trimis de site-ul vechi nu este valid.');
+        }
         foreach ($manifest['tables'] as $table) {
             $name = (string) $table['name'];
-            if (! str_starts_with($name, $prefix) || preg_match(self::SKIP_TABLES, substr($name, strlen($prefix)))) {
+            // Numele vin de pe site-ul vechi: doar litere, cifre si „_”, ca sa nu poata strecura comenzi SQL.
+            if (! preg_match(self::IDENTIFIER, $name) || ! str_starts_with($name, $prefix) || preg_match(self::SKIP_TABLES, substr($name, strlen($prefix)))) {
                 continue;
             }
             $rows += $this->downloadTable($pdo, $name);
@@ -245,6 +259,10 @@ class WordPressMigration
                 continue;
             }
             unset($wanted[$path]);
+            $path = (string) $path;
+            if (! self::safeRemotePath($path)) {
+                continue; // cale suspecta trimisa de site-ul vechi: nu se scrie nimic in afara dosarului de import
+            }
             $target = $this->uploadsPath().'/'.$path;
             if (is_file($target) && filesize($target) === (int) $file['size']) {
                 $files++;
@@ -252,6 +270,11 @@ class WordPressMigration
                 continue; // deja descarcat la o rulare anterioara
             }
             File::ensureDirectoryExists(dirname($target), 0700);
+            $root = realpath($this->uploadsPath());
+            $dir = realpath(dirname($target));
+            if ($root === false || $dir === false || ! str_starts_with($dir.'/', $root.'/')) {
+                continue;
+            }
             $response = $this->call('file', ['path' => $path], $target.'.part');
             $sha = $response->header('X-HV-Sha256');
             if ($sha && ! hash_equals($sha, hash_file('sha256', $target.'.part'))) {
@@ -287,7 +310,7 @@ class WordPressMigration
             if ($insert === null) {
                 $columns = $page['columns'];
                 $pdo->exec('DROP TABLE IF EXISTS "'.$name.'"');
-                $pdo->exec('CREATE TABLE "'.$name.'" ('.implode(', ', array_map(fn ($c) => '"'.str_replace('"', '', $c['name']).'" '.$this->sqliteType((string) $c['type']), $columns)).')');
+                $pdo->exec('CREATE TABLE "'.$name.'" ('.implode(', ', array_map(fn ($c) => '"'.preg_replace('/[^A-Za-z0-9_]/', '', (string) $c['name']).'" '.$this->sqliteType((string) $c['type']), $columns)).')');
                 $insert = $pdo->prepare('INSERT INTO "'.$name.'" VALUES ('.implode(', ', array_fill(0, count($columns), '?')).')');
             }
             $pdo->beginTransaction();
@@ -392,7 +415,7 @@ class WordPressMigration
         $core = (new WordPressCoreImporter($source))->run(false, null, $this->uploadsPath());
         $state = $this->state();
         $this->note($state, 'Conturi, animale, contracte, Wallet, consimțăminte: lotul #'.$core->id.' ('.$core->status.').');
-        $wallet = app(\App\Services\Wallet\WalletRuleSync::class)->run();
+        $wallet = app(WalletRuleSync::class)->run();
         $state = $this->state();
         $this->note($state, 'Wallet adus la regula nouă (bonus egal cu suma depusă, doar la servicii; o treime din bani la produse) pentru '.$wallet['clients'].' clienți.');
         $sterilization = (new SterilizationImporter($source))->run(false, $this->uploadsPath());

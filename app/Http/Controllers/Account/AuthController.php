@@ -51,11 +51,17 @@ class AuthController extends Controller
             throw ValidationException::withMessages(['email' => __('Emailul sau parola nu sunt corecte.')]);
         }
 
+        // Echipa intra doar prin /admin/login, unde se cere si codul din aplicatia de autentificare (2FA).
+        // Altfel o parola furata ar fi deschis panoul fara al doilea pas.
+        if ($user->isStaff()) {
+            return redirect()->away(url('/admin/login'))->with('status', __('Conturile echipei intră din pagina de autentificare a panoului.'));
+        }
+
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
         $user->forceFill(['last_login_at' => now()])->save();
 
-        return redirect()->intended($user->isStaff() ? site_url('/admin') : site_url('/panou-cont/'));
+        return redirect()->intended(site_url('/panou-cont/'));
     }
 
     public function register(Request $request)

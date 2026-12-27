@@ -45,7 +45,7 @@
             @endif
             <form method="post" action="{{ site_url('/hikevet-contact/') }}" novalidate>
                 @csrf
-                <input type="hidden" name="ts" value="{{ time() }}">
+                <input type="hidden" name="ts" value="{{ \App\Http\Controllers\Site\ContactController::stamp() }}">
                 <div class="hp" aria-hidden="true"><label>{{ __('Nu completa acest câmp') }} <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
                 <div class="grid-2">
                     <div class="field">

@@ -146,8 +146,9 @@ class StaffAppController extends Controller
                 'anuleaza' => $user->can(Permission::TASKS_MANAGE) ? $board->cancel($task, $user, $note) : throw new FlowException('Anularea o face cine coordonează sarcinile.'),
                 'valideaza' => $board->validate($task, $user, $note ?: null),
                 'retrimite' => $board->returnForCorrection($task, $user, $note),
-                'ajutor' => $board->requestHelp($task, $user, $note ?: null),
-                'participa' => $board->addParticipant($task, $user),
+                // Doar pe sarcinile pe care angajatul le poate vedea (rol, atribuire, participare).
+                'ajutor' => app(TaskAccess::class)->canSee($user, $task) ? $board->requestHelp($task, $user, $note ?: null) : throw new FlowException('Sarcina nu este vizibilă pentru dumneavoastră.'),
+                'participa' => app(TaskAccess::class)->canSee($user, $task) ? $board->addParticipant($task, $user) : throw new FlowException('Sarcina nu este vizibilă pentru dumneavoastră.'),
                 default => throw new FlowException('Acțiune necunoscută.'),
             };
 

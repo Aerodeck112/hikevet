@@ -1,5 +1,41 @@
 # Jurnal de modificări
 
+## 0.9.7 – 27.12.2026 – audit de securitate
+
+- **Dependențe actualizate** (Laravel 13.49, Filament 5.12.7, Livewire 4.4.13, Symfony 7.4.27, Guzzle 8.9 și altele):
+  `composer audit` nu mai găsește niciun avertisment de securitate (erau 101, în 24 de pachete).
+- **Linkurile din emailuri** (setare/resetare parolă, activare cont) folosesc mereu adresa site-ului din configurare.
+  Aplicația răspunde doar pe domeniul ei, deci un antet Host fals nu mai poate trimite linkul spre alt site.
+- **Echipa** intră doar prin pagina de autentificare a panoului, unde se cere și codul 2FA, nu și prin formularul
+  pentru clienți.
+- **Conturile dezactivate** ies imediat din orice sesiune. La dezactivare sau la o parolă nouă se închid celelalte
+  sesiuni și se anulează „ține-mă minte”.
+- **Traducerile** (engleză, maghiară) trec prin același filtru HTML ca textele în română: un script strecurat
+  într-o traducere nu mai ajunge pe site.
+- **Migrarea din WordPress** primește doar fișiere-document în dosarul de import și doar nume de tabele sigure,
+  numai prin https.
+- **Codurile de 6 cifre** (consimțământ pe tabletă, asocierea telefoanelor și tabletelor) au o limită pe tot
+  site-ul, nu doar pe IP. Codul de asociere se anulează după 10 încercări greșite. Ambele apar la Sistem → Erori.
+- **Campania de sterilizare:** validarea pentru Primărie se poate face doar din secțiunea de validare.
+- **Asistentul Hiko:** plafon zilnic pe tot site-ul (implicit 600 de întrebări). Limitele sunt numărate corect și
+  în paralel, iar pentru IPv6 pe rețea. Răspunsurile „inventate” de vizitator în istoric se ignoră, linkurile
+  rămân doar spre site, iar răspunsurile sunt mai scurte (cost mai mic).
+- **Abonamente:** reducerea pentru al doilea animal se plătește online doar dacă celelalte animale au abonament
+  activ. Altfel se confirmă la clinică.
+- **Formulare:** formularul de contact are un marcaj de timp semnat. Confirmarea automată se trimite cel mult o dată
+  pe oră pe adresă. Contactul, programările, contractele și autentificarea au și limite zilnice pe IP. Pentru același
+  telefon pot exista cel mult 3 cereri de programare neconfirmate.
+- **Cheile secrete** (Stripe, AI) rămân criptate și în cache.
+- **Antete de securitate:** HSTS pe site-ul https și o politică CSP de bază (fără pluginuri, fără `<base>` străin,
+  fără încadrare de alte site-uri).
+- **Mai mici:**
+  - Aplicația telefoanelor verifică vizibilitatea și la „ajutor” și „particip”.
+  - PIN-ul super-administratorului îl poate seta doar el sau alt super-administrator.
+  - Pachetul de actualizare încărcat nu mai poate fi schimbat din browser.
+  - Exporturile CSV sunt protejate de formule Excel.
+  - Documentele din fișa pacientului nu se mai suprascriu când au același nume.
+  - Sold portofel: operațiile simultane sunt blocate.
+
 ## 0.9.6 – 27.12.2026
 
 - **Reparat:** pe telefoanele echipei, pagina „Flux” rămânea albă după activare. Telefoanele activate prin QR nu au

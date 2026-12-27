@@ -222,6 +222,14 @@ class CampaignCases
         $postedNumber = array_key_exists('numar_pacient', $input) ? trim(strip_tags((string) $input['numar_pacient'])) : null;
         $manualNumber = $existing && $postedNumber !== null && $postedNumber !== trim((string) ($existing['numar_pacient'] ?? ''));
 
+        // Validarea pentru Primarie se face doar din sectiunea „validare” (care cere dreptul de validare si verifica
+        // dosarul complet). Din celelalte sectiuni campurile de validare trimise in formular se ignora.
+        if ($section !== 'validare') {
+            unset($input['validat_pentru_primarie'], $input['validat_de'], $input['data_validare'], $input['observatii_validare']);
+            if (($input['status_caz'] ?? null) === 'Validat primarie') {
+                unset($input['status_caz']);
+            }
+        }
         $row = CaseFields::sanitizeInto($input, $existing ?? (['id' => 0] + CaseFields::defaults()));
         $isNew = ! $existing;
         if ($manualNumber) {

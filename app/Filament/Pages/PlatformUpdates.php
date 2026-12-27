@@ -17,6 +17,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Attributes\Locked;
 use Throwable;
 use UnitEnum;
 
@@ -36,6 +37,8 @@ class PlatformUpdates extends Page
     protected string $view = 'filament.pages.platform-updates';
 
     /** Pachetul incarcat si verificat, in asteptarea confirmarii. */
+    // Blocat: browserul nu poate schimba calea pachetului (altfel ar putea sterge alt fisier la „Renunta”).
+    #[Locked]
     public ?array $pending = null;
 
     public static function canAccess(): bool

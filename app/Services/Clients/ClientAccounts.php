@@ -7,6 +7,7 @@ use App\Models\Pet;
 use App\Models\User;
 use App\Services\Notifications\Notifier;
 use App\Services\Subscriptions\PricingEngine;
+use App\Support\AppHosts;
 use App\Support\Audit;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
@@ -46,7 +47,7 @@ class ClientAccounts
     public function sendActivation(User $user): string
     {
         $token = Password::broker()->createToken($user);
-        $url = route('password.reset', ['token' => $token, 'email' => $user->email]);
+        $url = AppHosts::mailUrl('password.reset', ['token' => $token, 'email' => $user->email]);
 
         $this->notifier->client($user, 'Activează contul HiKeVet',
             'Contul tău HiKeVet a fost creat.<br>Setează parola aici: <a href="'.e($url).'">'.e($url).'</a><br>Linkul este valabil 60 de minute.',

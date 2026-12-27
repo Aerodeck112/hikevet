@@ -8,6 +8,7 @@ use App\Models\Consent;
 use App\Services\Consents\ConsentService;
 use App\Services\Seo\Seo;
 use App\Services\Tablet\TabletHub;
+use App\Support\CodeGuard;
 use DomainException;
 use Illuminate\Http\Request;
 
@@ -34,9 +35,14 @@ class ConsentTabletController extends Controller
     public function open(Request $request, ConsentService $consents)
     {
         $data = $request->validate(['code' => ['required', 'string', 'max:12']], ['code.required' => 'Introdu codul de 6 cifre primit de la recepție.']);
-        $consent = $consents->findByCode($data['code']);
+        // Tableta asociata a receptiei nu e oprita; de pe alte dispozitive, codurile au si o limita globala.
+        $paired = (bool) app(TabletHub::class)->device($request);
+        $consent = ! $paired && CodeGuard::blocked('consimtamant') ? null : $consents->findByCode($data['code']);
 
         if (! $consent) {
+            if (! $paired) {
+                CodeGuard::failed('consimtamant');
+            }
             // Acelasi mesaj pentru cod gresit, expirat sau blocat. Pe tableta de receptie mesajul vine din adresa.
             if (app(TabletHub::class)->device($request)) {
                 return redirect(url('/tableta/').'?cod=invalid');

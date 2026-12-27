@@ -94,22 +94,35 @@ class Settings
             'is_encrypted' => $encrypted,
         ]);
         Cache::forget('settings.all');
+        Cache::forget('settings.all.v2');
     }
+
+    private const ENCRYPTED = '__hv_encrypted';
+
+    /** @var array<string, mixed> valori decriptate, dupa textul criptat (acelasi text = aceeasi valoare) */
+    private static array $decrypted = [];
 
     /** @return array<string, mixed> */
     public static function all(): array
     {
         try {
-            return Cache::rememberForever('settings.all', function () {
+            // In cache, valorile secrete (chei Stripe, AI etc.) raman criptate; se decripteaza doar in memorie.
+            $raw = Cache::rememberForever('settings.all.v2', function () {
                 return Setting::all()->mapWithKeys(function (Setting $s) {
                     $value = $s->value['v'] ?? null;
-                    if ($s->is_encrypted && is_string($value)) {
-                        $value = json_decode(Crypt::decryptString($value), true);
-                    }
 
-                    return [$s->key => $value];
+                    return [$s->key => $s->is_encrypted && is_string($value) ? [self::ENCRYPTED => $value] : $value];
                 })->all();
             });
+
+            return array_map(function ($value) {
+                if (! is_array($value) || ! isset($value[self::ENCRYPTED]) || count($value) !== 1) {
+                    return $value;
+                }
+                $cipher = (string) $value[self::ENCRYPTED];
+
+                return self::$decrypted[$cipher] ??= json_decode(Crypt::decryptString($cipher), true);
+            }, $raw);
         } catch (\Throwable) {
             // Inainte de instalare tabela nu exista inca.
             return [];

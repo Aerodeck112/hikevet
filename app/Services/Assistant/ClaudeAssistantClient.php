@@ -30,13 +30,15 @@ class ClaudeAssistantClient implements AssistantClient
         $model = (string) (Settings::get('assistant.model') ?: 'claude-opus-5-5');
         $options = ['timeout' => 60.0, 'maxRetries' => 1];
         if ($this->transporter) {
+            // conexiunea simulata din teste nu accepta limita de timp a SDK-ului
+            unset($options['timeout']);
             $options['transporter'] = $this->transporter;
         }
         $client = new Client(apiKey: $key, requestOptions: $options, openTelemetry: false);
 
         try {
             $message = $client->beta->messages->create(
-                maxTokens: 4000,
+                maxTokens: 2000, // raspunsurile au 1–4 fraze; o limita mica tine costul sub control
                 messages: $messages,
                 model: $model,
                 // Daca modelul refuza o cerere din motive de siguranta, API-ul incearca automat modelul de rezerva.

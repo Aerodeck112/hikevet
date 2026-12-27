@@ -12,6 +12,7 @@ use App\Support\Audit;
 use App\Support\Settings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 /**
@@ -49,6 +50,14 @@ class TabletHub
         $code = preg_replace('/\D+/', '', $code);
         if (! $pairing || empty($pairing['hash']) || now()->gt($pairing['expires_at'] ?? now()->subMinute())
             || ! hash_equals((string) $pairing['hash'], hash('sha256', $code))) {
+            // Un singur cod activ: dupa 10 incercari gresite (de oriunde) se anuleaza si se genereaza altul din admin.
+            if ($pairing && ! empty($pairing['hash']) && (int) ($pairing['failures'] ?? 0) + 1 >= 10) {
+                Settings::set('tablet.pairing', []);
+                Log::error('Securitate: codul de asociere a fost anulat după 10 încercări greșite (tablet.pairing).');
+            } elseif ($pairing && ! empty($pairing['hash'])) {
+                Settings::set('tablet.pairing', ['failures' => (int) ($pairing['failures'] ?? 0) + 1] + $pairing);
+            }
+
             return null;
         }
         Settings::set('tablet.pairing', []);

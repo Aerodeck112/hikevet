@@ -9,6 +9,7 @@ use App\Models\Service;
 use App\Models\ServiceCategory;
 use App\Models\TeamMember;
 use App\Models\Translation;
+use App\Support\Html;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
 
@@ -21,6 +22,7 @@ class ContentTranslations
     public static function flush(): void
     {
         self::$cache = [];
+        self::$safe = [];
     }
 
     public static function lookup(Model $model, string $locale, string $field): ?string
@@ -38,7 +40,46 @@ class ContentTranslations
             }
         }
 
-        return self::$cache[$key][$model->getKey()][$field] ?? null;
+        $value = self::$cache[$key][$model->getKey()][$field] ?? null;
+        if ($value === null) {
+            return null;
+        }
+        // Curatat si la citire, pentru traducerile salvate inainte de 0.9.7; o singura data pe cerere.
+        $safeKey = $model->getKey().'|'.$field;
+
+        return self::$safe[$key][$safeKey] ??= self::safe($field, $value);
+    }
+
+    /** @var array<string, array<string, string>> */
+    private static array $safe = [];
+
+    /** Campurile afisate ca HTML in paginile publice. */
+    private const HTML_FIELDS = ['body', 'bio', 'answer'];
+
+    /**
+     * O traducere poate fi scrisa de rolul Editor si se afiseaza ca HTML pe site-ul in engleza si maghiara:
+     * trece prin acelasi filtru ca textele in romana (doar etichete sigure), iar campurile simple pierd etichetele.
+     */
+    public static function safe(string $field, string $value): string
+    {
+        if (in_array($field, self::HTML_FIELDS, true)) {
+            return Html::clean($value);
+        }
+        if ($field === 'blocks') {
+            $decoded = json_decode($value, true);
+            if (! is_array($decoded)) {
+                return '';
+            }
+            array_walk_recursive($decoded, function (&$v) {
+                if (is_string($v) && str_contains($v, '<')) {
+                    $v = Html::clean($v);
+                }
+            });
+
+            return (string) json_encode($decoded, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        }
+
+        return strip_tags($value);
     }
 
     /**

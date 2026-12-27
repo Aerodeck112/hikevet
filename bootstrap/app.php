@@ -1,10 +1,12 @@
 <?php
 
 use App\Http\Controllers\Install\InstallController;
+use App\Http\Middleware\EnsureActiveUser;
 use App\Http\Middleware\EnsureInstalled;
 use App\Http\Middleware\LocalizeRequest;
 use App\Http\Middleware\PublicRedirects;
 use App\Http\Middleware\SecurityHeaders;
+use App\Support\AppHosts;
 use App\Support\Vitim;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -31,10 +33,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Doar domeniul site-ului (vezi AppHosts): linkurile din emailuri nu pot fi deturnate cu un antet Host fals.
+        $middleware->trustHosts(at: fn () => AppHosts::patterns(), subdomains: false);
         $middleware->prepend(EnsureInstalled::class);
         $middleware->prepend(LocalizeRequest::class);
         $middleware->web(append: [
             SecurityHeaders::class,
+            EnsureActiveUser::class,
             PublicRedirects::class,
             // Remedierile SEO pornite din panoul VITIM AI, doar pe paginile publice (fără cod: nimic).
             Vitim::class,

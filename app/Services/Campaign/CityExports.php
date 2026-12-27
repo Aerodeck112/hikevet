@@ -2,6 +2,7 @@
 
 namespace App\Services\Campaign;
 
+use App\Http\Controllers\Admin\CampaignReportController;
 use App\Models\Consent;
 use App\Models\SterilizationCase;
 use App\Models\SterilizationDocument;
@@ -653,7 +654,7 @@ class CityExports
             $csv = fopen('php://temp', 'w+');
             fputcsv($csv, ['Cod dosar', 'Numar pacient', 'Data interventiei']);
             foreach ($selected as $item) {
-                fputcsv($csv, [$item['row']['cod_caz'], CityChecks::reportNumber($item['row']), $item['row']['data_interventie']]);
+                fputcsv($csv, array_map(fn ($v) => CampaignReportController::csvSafe((string) $v), [$item['row']['cod_caz'], CityChecks::reportNumber($item['row']), $item['row']['data_interventie']]));
             }
             rewind($csv);
             $zip->addFromString('03_Lista_selectie_145.csv', (string) stream_get_contents($csv));

@@ -117,7 +117,7 @@ class PublicSiteTest extends TestCase
 
     public function test_contact_form_validates_stores_notifies_and_ignores_bots(): void
     {
-        $valid = ['name' => 'Vizitator Test', 'email' => 'vizitator@example.com', 'message' => 'Aș dori o programare pentru vaccinare.', 'consent' => '1', 'ts' => time() - 30];
+        $valid = ['name' => 'Vizitator Test', 'email' => 'vizitator@example.com', 'message' => 'Aș dori o programare pentru vaccinare.', 'consent' => '1', 'ts' => (time() - 30).'.'.substr(hash_hmac('sha256', 'contact|'.(time() - 30), (string) config('app.key')), 0, 24)];
 
         $this->post('/hikevet-contact', array_merge($valid, ['consent' => '']))->assertSessionHasErrors('consent');
         $this->post('/hikevet-contact', array_merge($valid, ['email' => 'nu-e-email']))->assertSessionHasErrors('email');

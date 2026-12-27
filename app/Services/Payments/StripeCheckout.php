@@ -60,10 +60,26 @@ class StripeCheckout
     }
 
     /** Abonamentul se poate plati online daca asteapta plata, a expirat sau este in ultimele zile inainte de expirare. */
+    /**
+     * Reducerea pentru al doilea (al treilea...) animal se plateste online doar daca celelalte animale au deja
+     * abonament activ. Altfel cineva putea adauga animale doar pe hartie ca sa primeasca reducerea: atunci
+     * contractul se plateste la clinica, unde recepția verifica animalele.
+     */
+    public static function discountBacked(Contract $contract): bool
+    {
+        if ((int) $contract->discount_percent <= 0 || (int) $contract->pet_ordinal <= 1) {
+            return true;
+        }
+        $active = Contract::query()->where('user_id', $contract->user_id)->whereKeyNot($contract->id)
+            ->where('status', ContractStatus::Active)->where('pet_id', '!=', $contract->pet_id)->distinct()->count('pet_id');
+
+        return $active >= (int) $contract->pet_ordinal - 1;
+    }
+
     public static function canPayOnline(Contract $contract): bool
     {
         return match ($contract->status) {
-            ContractStatus::AwaitingClinic => ! $contract->valid_until || $contract->valid_until->isFuture(),
+            ContractStatus::AwaitingClinic => (! $contract->valid_until || $contract->valid_until->isFuture()) && self::discountBacked($contract),
             ContractStatus::Expired => true,
             ContractStatus::Active => $contract->expires_at && $contract->expires_at->lte(now()->addDays(SubscriptionActivation::RENEWAL_WINDOW_DAYS)),
             default => false,

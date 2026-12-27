@@ -60,16 +60,21 @@ class Assistant
      */
     public function ask(array $messages, string $conversation, string $visitor): array
     {
-        $messages = $this->clean($messages);
+        $messages = $this->clean($messages, $conversation);
         $question = end($messages)['content'];
 
-        $dayKey = 'assistant.count.'.now()->format('Ymd').'.'.hash('sha256', $visitor.config('app.key'));
-        $count = (int) Cache::get($dayKey, 0);
-        $limit = (int) (Settings::get('assistant.daily_limit') ?: 30);
-        if ($count >= $limit) {
-            return $this->canned('limit', $question, $conversation, __('Pentru azi am răspuns la multe întrebări. Pentru alte detalii, sună-ne la :phone sau trimite o cerere de programare.', ['phone' => Settings::get('clinic.phone')]));
+        // Limite numarate atomic: pe vizitator (IPv6: pe retea /64) si pe tot site-ul, ca nimeni sa nu poata
+        // folosi asistentul pe banii clinicii.
+        $limitText = __('Pentru azi am răspuns la multe întrebări. Pentru alte detalii, sună-ne la :phone sau trimite o cerere de programare.', ['phone' => Settings::get('clinic.phone')]);
+        $day = now()->format('Ymd');
+        $dayKey = 'assistant.count.'.$day.'.'.hash('sha256', self::network($visitor).config('app.key'));
+        $siteKey = 'assistant.count.'.$day.'.site';
+        Cache::add($dayKey, 0, now()->endOfDay());
+        Cache::add($siteKey, 0, now()->endOfDay());
+        if ((int) Cache::increment($dayKey) > (int) (Settings::get('assistant.daily_limit') ?: 30)
+            || (int) Cache::increment($siteKey) > (int) (Settings::get('assistant.site_daily_limit') ?: 600)) {
+            return $this->canned('limit', $question, $conversation, $limitText);
         }
-        Cache::put($dayKey, $count + 1, now()->endOfDay());
 
         $reply = $this->client->reply($this->instructions(), $this->knowledge->text(), $messages);
 
@@ -80,6 +85,9 @@ class Assistant
             default => __('Nu am putut răspunde acum. Sună-ne la :phone, te ajutăm direct.', ['phone' => Settings::get('clinic.phone')]),
         };
         $answer = $fallback ?? $reply->text;
+        if ($fallback === null) {
+            $this->remember($conversation, $answer);
+        }
 
         AssistantLog::create([
             'conversation' => $conversation, 'question' => $question, 'answer' => $answer, 'status' => $reply->status, 'model' => $reply->model ?: null,
@@ -89,16 +97,47 @@ class Assistant
         return ['answer' => $answer, 'html' => $this->toHtml($answer), 'status' => $reply->status];
     }
 
-    /** @return list<array{role: string, content: string}> */
-    private function clean(array $messages): array
+    /** IPv4 intreg; IPv6 doar primele 64 de biti (o singura conexiune primeste de obicei o retea /64 intreaga). */
+    public static function network(string $ip): string
     {
+        $bin = @inet_pton($ip);
+        if ($bin !== false && strlen($bin) === 16) {
+            return bin2hex(substr($bin, 0, 8)).'::/64';
+        }
+
+        return $ip;
+    }
+
+    /** Raspunsurile date in conversatie: doar ele pot aparea ca mesaje ale asistentului in istoricul trimis de browser. */
+    private function remember(string $conversation, string $answer): void
+    {
+        $key = 'assistant.turns.'.hash('sha256', $conversation);
+        $known = (array) Cache::get($key, []);
+        $known[] = hash('sha256', trim($answer));
+        Cache::put($key, array_slice($known, -self::MAX_TURNS), now()->addHours(6));
+    }
+
+    /** @return list<array{role: string, content: string}> */
+    private function clean(array $messages, string $conversation = ''): array
+    {
+        $known = (array) Cache::get('assistant.turns.'.hash('sha256', $conversation), []);
         $out = [];
         foreach (array_slice(array_values($messages), -self::MAX_TURNS) as $m) {
             $role = ($m['role'] ?? '') === 'assistant' ? 'assistant' : 'user';
             $content = Str::limit(trim((string) ($m['content'] ?? '')), $role === 'user' ? self::MAX_CHARS : 2000, '');
-            if ($content !== '') {
-                $out[] = ['role' => $role, 'content' => $content];
+            // Un raspuns „al asistentului” scris de vizitator (ca sa-l pacaleasca) se ignora.
+            if ($role === 'assistant' && ! in_array(hash('sha256', $content), $known, true)) {
+                continue;
             }
+            if ($content === '') {
+                continue;
+            }
+            if ($out && end($out)['role'] === $role) {
+                $out[count($out) - 1]['content'] = Str::limit(end($out)['content']."\n\n".$content, self::MAX_CHARS * 2, '');
+
+                continue;
+            }
+            $out[] = ['role' => $role, 'content' => $content];
         }
         // Conversatia trebuie sa inceapa si sa se termine cu un mesaj al clientului.
         while ($out && $out[0]['role'] !== 'user') {
@@ -126,7 +165,8 @@ class Assistant
         $html = preg_replace('/\*\*(.+?)\*\*/u', '<strong>$1</strong>', $html);
         $html = preg_replace_callback('/\[([^\]]+)\]\(([^)\s]+)\)/u', function ($m) use ($host) {
             $url = html_entity_decode($m[2]);
-            $ok = str_starts_with($url, '/') || (parse_url($url, PHP_URL_HOST) === $host) || str_starts_with($url, 'tel:');
+            // „//alt-site” si „/\\alt-site” ar duce in afara site-ului: doar cai locale reale.
+            $ok = preg_match('#^/(?![/\\\\])#', $url) === 1 || (preg_match('#^https://#i', $url) && parse_url($url, PHP_URL_HOST) === $host) || str_starts_with($url, 'tel:');
 
             return $ok ? '<a href="'.e($url).'">'.$m[1].'</a>' : $m[1];
         }, $html);

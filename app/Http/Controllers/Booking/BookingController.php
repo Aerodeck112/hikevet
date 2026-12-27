@@ -87,6 +87,14 @@ class BookingController extends Controller
             $data['notes'] = mb_substr(trim('Consult video (Video Vet). '.($data['notes'] ?? '')), 0, 1000);
         }
 
+        // Cel mult 3 cereri neconfirmate pe acelasi telefon: altfel cineva putea ocupa tot calendarul.
+        $digits = preg_replace('/\D+/', '', (string) $data['client_phone']);
+        if (! $request->user()?->isStaff() && strlen($digits) >= 6 && Appointment::query()
+            ->where('status', AppointmentStatus::Requested)->where('created_at', '>=', now()->subDays(30))
+            ->pluck('client_phone')->filter(fn ($p) => substr(preg_replace('/\D+/', '', (string) $p), -9) === substr($digits, -9))->count() >= 3) {
+            return back()->withInput()->withErrors(['client_phone' => __('Există deja mai multe cereri neconfirmate pentru acest telefon. Te sunăm noi; pentru altă programare sună la clinică.')]);
+        }
+
         $base = $data + ['consent_processing' => true, 'user_id' => $request->user()?->id];
         try {
             // Ora exacta exista doar cand medicul ales are orar; altfel trimitem cererea pe interval.

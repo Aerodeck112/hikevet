@@ -2,6 +2,7 @@
 
 namespace App\Services\Legacy;
 
+use App\Http\Controllers\Admin\CampaignReportController;
 use App\Models\LegacyFile;
 use App\Models\LegacyRow;
 use App\Models\LegacyTable;
@@ -146,7 +147,8 @@ class LegacyArchive
         fputcsv($stream, $table->columns, ';', '"', '');
         foreach (LegacyRow::query()->where('legacy_table_id', $table->id)->orderBy('ordinal')->lazyById(500) as $row) {
             $values = $this->decodeRow($row->data);
-            fputcsv($stream, array_map(fn ($c) => is_scalar($values[$c] ?? null) || ($values[$c] ?? null) === null ? (string) ($values[$c] ?? '') : json_encode($values[$c]), $table->columns), ';', '"', '');
+            // csvSafe: o celula „=...” din datele vechi nu devine formula in Excel.
+            fputcsv($stream, array_map(fn ($c) => CampaignReportController::csvSafe(is_scalar($values[$c] ?? null) || ($values[$c] ?? null) === null ? (string) ($values[$c] ?? '') : (string) json_encode($values[$c])), $table->columns), ';', '"', '');
         }
     }
 

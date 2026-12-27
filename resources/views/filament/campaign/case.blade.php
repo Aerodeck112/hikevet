@@ -222,7 +222,7 @@
             <section class="hv-card" style="border-color:#fecaca;background:#fff7f7">
                 <h3 style="color:#991b1b">Ștergere dosar</h3>
                 <p>Dosarul este marcat șters și dispare din liste și rapoarte. Datele, fișierele și istoricul rămân păstrate. Programările lui sunt anulate.</p>
-                <form method="post" action="{{ route('admin.campaign.delete', $model->id) }}" onsubmit="var r=prompt('Motivul ștergerii dosarului {{ $row['cod_caz'] }}:'); if(!r){return false;} this.reason.value=r; return true;">
+                <form method="post" action="{{ route('admin.campaign.delete', $model->id) }}" onsubmit="var r=prompt({{ \Illuminate\Support\Js::from('Motivul ștergerii dosarului '.$row['cod_caz'].':') }}); if(!r){return false;} this.reason.value=r; return true;">
                     @csrf <input type="hidden" name="reason"><button class="hv-cp-btn hv-cp-btn--danger" type="submit">Șterge dosarul</button>
                 </form>
             </section>
