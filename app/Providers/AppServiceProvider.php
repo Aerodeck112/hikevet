@@ -10,6 +10,7 @@ use App\Services\Cron\CronMonitor;
 use App\Services\Tablet\TabletHub;
 use App\Support\Booking;
 use App\Support\MailSender;
+use App\Support\RolesSync;
 use App\Support\Settings;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -38,6 +39,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Rolurile si drepturile noi ale versiunii instalate (vezi RolesSync): o data pe versiune, cu codul nou.
+        $this->app->booted(fn () => RolesSync::check());
+
         Model::preventSilentlyDiscardingAttributes(! $this->app->isProduction());
         Model::preventAccessingMissingAttributes(! $this->app->isProduction());
 

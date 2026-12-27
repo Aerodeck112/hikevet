@@ -25,4 +25,40 @@ class RolesSeeder extends Seeder
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
+
+    /**
+     * Completeaza doar ce lipseste, fara sa schimbe drepturile deja date: rolurile noi primesc drepturile lor
+     * implicite, iar drepturile noi se dau rolurilor care le au implicit. Intoarce ce a creat.
+     *
+     * @return array{roles: list<string>, permissions: list<string>}
+     */
+    public static function ensure(): array
+    {
+        $registrar = app(PermissionRegistrar::class);
+        $registrar->forgetCachedPermissions();
+        $existing = PermissionModel::query()->where('guard_name', 'web')->pluck('name')->all();
+        $newPermissions = array_values(array_diff(Permission::all(), $existing));
+        foreach ($newPermissions as $permission) {
+            PermissionModel::findOrCreate($permission, 'web');
+        }
+        $registrar->forgetCachedPermissions();
+
+        $newRoles = [];
+        foreach (Role::cases() as $role) {
+            $model = RoleModel::query()->where('name', $role->value)->where('guard_name', 'web')->first();
+            if (! $model) {
+                RoleModel::findOrCreate($role->value, 'web')->syncPermissions($role->permissions());
+                $newRoles[] = $role->value;
+
+                continue;
+            }
+            $grant = array_values(array_intersect($role->permissions(), $newPermissions));
+            if ($grant !== []) {
+                $model->givePermissionTo($grant);
+            }
+        }
+        $registrar->forgetCachedPermissions();
+
+        return ['roles' => $newRoles, 'permissions' => $newPermissions];
+    }
 }

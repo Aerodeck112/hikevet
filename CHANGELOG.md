@@ -1,5 +1,14 @@
 # Jurnal de modificări
 
+## 0.9.5 – 27.12.2026
+
+- **Reparat:** „Flux clinic → Telefoane echipă și setări” dădea eroare 500 („There is no role named `assistant`”).
+  La actualizarea la 0.9.0, migrarea a creat rolurile după lista veche, încărcată deja în memorie, așa că rolul
+  „Asistent” și drepturile fluxului clinic n-au fost create. Afecta și lista „Personal” și repetarea alertelor.
+  Acum se completează rolurile și drepturile lipsă, fără să se schimbe drepturile modificate deja de clinică.
+- După fiecare actualizare viitoare, prima pagină deschisă (sau cron-ul) completează rolurile și drepturile noi cu
+  codul abia instalat, ca problema să nu se repete. Completarea apare în jurnalul de audit.
+
 ## 0.9.4 – 27.12.2026
 
 - Pagină nouă în admin, **Sistem → Erori**: ultimele erori ale aplicației (de exemplu cauza unei „erori 500”), fără
