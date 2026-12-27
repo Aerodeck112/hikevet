@@ -4,7 +4,7 @@ use App\Services\Flow\Alerts\FcmAlertChannel;
 
 return [
     // Versiunea platformei, afisata in admin si verificata de sistemul de actualizari.
-    'version' => '0.9.3',
+    'version' => '0.9.4',
 
     // HiKeVet Flow: canale suplimentare pentru alertele echipei (clase care implementeaza AlertChannel).
     // Alertele se salveaza mereu in baza de date si apar in aplicatia /flux; Firebase le trimite pe telefoanele

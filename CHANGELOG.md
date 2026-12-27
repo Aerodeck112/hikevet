@@ -1,5 +1,11 @@
 # Jurnal de modificări
 
+## 0.9.4 – 27.12.2026
+
+- Pagină nouă în admin, **Sistem → Erori**: ultimele erori ale aplicației (de exemplu cauza unei „erori 500”), fără
+  acces la fișierele serverului. Adresele de email, numerele lungi și parolele sunt ascunse. Arată și dacă dosarul
+  jurnalelor nu poate fi scris.
+
 ## 0.9.3 – 27.12.2026
 
 - Bannerul de cookie-uri nu se mai suprapune cu butonul „Întreabă-l pe Hiko”: pe calculator stă în stânga jos, iar pe
